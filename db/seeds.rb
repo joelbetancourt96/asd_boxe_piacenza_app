@@ -115,3 +115,17 @@ gym_info = GymInfo.create!(
   vat_number: "12345678901",
   fiscal_code: "1234567910"
 )
+
+admin_email = ENV.fetch("ADMIN_EMAIL", "admin@boxepiacenza.it")
+admin_password = ENV.fetch("ADMIN_PASSWORD", "CambiamiSubito123!")
+
+admin_user = User.find_or_create_by!(email: admin_email) do |u|
+  u.password = admin_password
+  u.password_confirmation = admin_password
+end
+
+Profile.find_or_create_by!(user: admin_user) do |p|
+  p.first_name = "Admin"
+  p.last_name = "Boxe Piacenza"
+  p.profile_type = :admin
+end
