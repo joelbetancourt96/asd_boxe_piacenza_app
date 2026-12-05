@@ -74,6 +74,7 @@ end
 # Create a sample user
 user = User.find_or_create_by!(email: "atleta@example.com") do |u|
   u.password = "password123"
+  u.password_confirmation = "password123"
 end
 
 # Create profile for the user
