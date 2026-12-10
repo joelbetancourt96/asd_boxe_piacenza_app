@@ -3,20 +3,24 @@
 Memoria condivisa tra sessioni (max ~50 righe).
 
 ## Stato attuale
-- App Rails 8.1 funzionante in produzione (Docker/Kamal su Render, storage Cloudflare R2)[cite: 52].
-- Pagine attive: Home, Chi siamo, Corsi, Contatti (con `ContactMailer`), Pugili (`/boxers` + `/boxers.json` con filtro live e modifica riservata ad `admin`), Signup/Login/Logout custom (`has_secure_password`)[cite: 52].
-- Test suite Minitest presente ma minimale (`test/models/` ancora vuoti, test base su controller e mailer)[cite: 52].
+- App Rails 8.1 live su Render (`https://asd-boxe-piacenza.onrender.com`) tramite Docker in regione Frankfurt, con CI GitHub Actions verde (Ruby 3.3.14, RuboCop, Brakeman).
+- Database PostgreSQL (`asd-boxe-piacenza-db`) attivo e popolato via `db:seed`.
+- Storage attualmente su `:local` (effimero ad ogni re-deploy) e invio email tramite Gmail SMTP di test.
+- Pagine attive: Home, Chi siamo, Corsi, Contatti (`ContactMailer`), Pugili (`/boxers` + `/boxers.json` con filtro live e gestione riservata ad `admin`), Signup/Login/Logout custom (`has_secure_password`).
 
 ## Decisioni (e perché)
-- Autenticazione custom con `has_secure_password` e sessione Rails invece di Devise per mantenere il controllo completo e poche dipendenze[cite: 52].
-- Vue 3 usato solo per componenti reattivi mirati (navbar mobile e filtro pugili) senza trasformare l'app in una SPA completa[cite: 52].
-- Cache di 24h su `GymInfo.first` per evitare query ripetute su ogni pagina (header/footer)[cite: 52].
+- **Strategia a costo zero iniziale:** Web Service e DB su piano Render Free in attesa dei dati di pagamento della società (entro 30 giorni va effettuato l'upgrade del DB per evitarne la scadenza).
+- **Storage temporaneo `:local` con fallback su `:cloudflare` R2:** Predisposto in `config/storage.yml` ma attivabile via `ENV` appena la dirigenza fornisce accesso per Cloudflare R2.
+- **Autenticazione custom e Vue 3 mirato:** `has_secure_password` invece di Devise per controllo completo; Vue 3 solo su navbar mobile e filtro pugili senza trasformare l'app in SPA.
+- **Cache di 24h su `GymInfo.first`:** Evita query ripetute su header e footer.
 
 ## Apprendimenti ed errori da evitare
-- In `SessionsController#create` sono presenti due `puts` di debug residui (`user.email` causa `NoMethodError` se l'utente non esiste!): da ripulire appena si tocca l'autenticazione[cite: 52].
-- `ContactMailer#submission_email` chiama `GymInfo.first.info_email`: assicurarsi che nei test e negli ambienti ci sia sempre un record `GymInfo`[cite: 52].
-- La CI esegue `bin/brakeman`, `bin/importmap audit`, `bin/rubocop` e `bin/rails db:test:prepare test test:system`[cite: 52].
+- **Bug aperto — Invio mail `/contatti` in produzione:** Restituisce `"Errore nell'invio del messaggio. Riprova più tardi."` senza dettagli nei log; manca il logging dell'eccezione nel `rescue` di `ContactsController` e va verificata la connessione/credenziali `SMTP_*` su Render.
+- **Bug aperto — `SessionsController#create`:** Presenti due `puts` di debug residui (`user.email` solleva `NoMethodError` se l'utente non esiste).
+- `ContactMailer#submission_email` legge `GymInfo.first.info_email`: assicurarsi che `GymInfo` esista sempre nei test e negli ambienti.
+- La CI esegue `bin/brakeman`, `bin/importmap audit`, `bin/rubocop` e `bin/rails db:test:prepare test test:system`.
 
 ## Prossimi step
-- Configurare `docs/constitution.md`, skill SDD e subagenti.
-- Definire la prossima funzionalità tramite `/sdd-spec` o `/coordinator`.
+- Completare setup SDD e subagenti in `.opencode/`.
+- Prima spec / fix: aggiungere logging dettagliato in `ContactsController` per diagnosticare l'errore SMTP su Render e pulire `SessionsController#create`.
+- Al ricevimento dei dati dalla dirigenza: configurare variabili `R2_*` su Render, passare alla Gmail ufficiale e fare upgrade del DB Render.
