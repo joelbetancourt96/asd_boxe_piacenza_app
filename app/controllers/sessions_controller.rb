@@ -4,8 +4,7 @@ class SessionsController < ApplicationController
 
   def create
     user = User.find_by(email: params[:email].to_s.strip.downcase)
-    puts "eiuie"
-    puts user.email
+
     if user&.authenticate(params[:password])
       session[:user_id] = user.id
       redirect_to root_path, notice: "Accesso effettuato con successo."

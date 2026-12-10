@@ -6,7 +6,7 @@ Memoria condivisa tra sessioni (max ~50 righe).
 - App Rails 8.1 live su Render (`https://asd-boxe-piacenza.onrender.com`) tramite Docker in regione Frankfurt, con CI GitHub Actions verde (Ruby 3.3.14, RuboCop, Brakeman).
 - Database PostgreSQL (`asd-boxe-piacenza-db`) attivo e popolato via `db:seed`.
 - Storage attualmente su `:local` (effimero ad ogni re-deploy) e invio email tramite Gmail SMTP di test.
-- Pagine attive: Home, Chi siamo, Corsi, Contatti (`ContactMailer`), Pugili (`/boxers` + `/boxers.json` con filtro live e gestione riservata ad `admin`), Signup/Login/Logout custom (`has_secure_password`).
+- Pagine attive: Home, Chi siamo, Corsi, Contatti (`ContactMailer`), Pugili (`/boxers` + `/boxers.json` con filtro live, solo profili `isVisible: true`, gestione riservata ad `admin`), Signup/Login/Logout custom (`has_secure_password`).
 
 ## Decisioni (e perché)
 - **Strategia a costo zero iniziale:** Web Service e DB su piano Render Free in attesa dei dati di pagamento della società (entro 30 giorni va effettuato l'upgrade del DB per evitarne la scadenza).
@@ -16,11 +16,11 @@ Memoria condivisa tra sessioni (max ~50 righe).
 
 ## Apprendimenti ed errori da evitare
 - **Bug aperto — Invio mail `/contatti` in produzione:** Restituisce `"Errore nell'invio del messaggio. Riprova più tardi."` senza dettagli nei log; manca il logging dell'eccezione nel `rescue` di `ContactsController` e va verificata la connessione/credenziali `SMTP_*` su Render.
-- **Bug aperto — `SessionsController#create`:** Presenti due `puts` di debug residui (`user.email` solleva `NoMethodError` se l'utente non esiste).
+- **Fix (2026-12-10):** rimossi i `puts` di debug da `SessionsController#create` (il login con email inesistente non va più in 500) e aggiunto il filtro `isVisible: true` in `BoxersController#index`; coperti da test in `test/controllers/sessions_controller_test.rb` e `test/controllers/boxers_controller_test.rb`.
 - `ContactMailer#submission_email` legge `GymInfo.first.info_email`: assicurarsi che `GymInfo` esista sempre nei test e negli ambienti.
 - La CI esegue `bin/brakeman`, `bin/importmap audit`, `bin/rubocop` e `bin/rails db:test:prepare test test:system`.
 
 ## Prossimi step
 - Completare setup SDD e subagenti in `.opencode/`.
-- Prima spec / fix: aggiungere logging dettagliato in `ContactsController` per diagnosticare l'errore SMTP su Render e pulire `SessionsController#create`.
+- Prossimo fix: aggiungere logging dettagliato in `ContactsController` per diagnosticare l'errore SMTP su Render.
 - Al ricevimento dei dati dalla dirigenza: configurare variabili `R2_*` su Render, passare alla Gmail ufficiale e fare upgrade del DB Render.

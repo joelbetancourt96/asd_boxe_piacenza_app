@@ -6,7 +6,7 @@ class BoxersController < ApplicationController
     respond_to do |format|
       format.html # Non esegue alcuna query, carica solo la pagina con Vue.js
       format.json do
-        profiles = Profile.where(profile_type: :atleta_agonista)
+        profiles = Profile.where(profile_type: :atleta_agonista, isVisible: true)
                           .order(:last_name, :first_name)
                           .with_attached_profile_image
                           .includes(:athlete_detail)
