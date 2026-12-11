@@ -15,7 +15,7 @@ Memoria condivisa tra sessioni (max ~50 righe).
 - **Cache di 24h su `GymInfo.first`:** Evita query ripetute su header e footer.
 
 ## Apprendimenti ed errori da evitare
-- **Bug aperto — Invio mail `/contatti` in produzione:** Restituisce `"Errore nell'invio del messaggio. Riprova più tardi."` senza dettagli nei log; manca il logging dell'eccezione nel `rescue` di `ContactsController` e va verificata la connessione/credenziali `SMTP_*` su Render.
+- **Bug aperto — Invio mail `/contatti` in produzione:** Restituisce `"Errore nell'invio del messaggio. Riprova più tardi."` senza dettagli nei log. Aggiunto `Rails.logger.error` nel `rescue` di `ContactsController#create` con test di regressione; prossimo passo: riprodurre su Render e leggere l'eccezione per correggere `SMTP_*`.
 - **Fix (2026-12-10):** rimossi i `puts` di debug da `SessionsController#create` (il login con email inesistente non va più in 500) e aggiunto il filtro `isVisible: true` in `BoxersController#index`; coperti da test in `test/controllers/sessions_controller_test.rb` e `test/controllers/boxers_controller_test.rb`.
 - `ContactMailer#submission_email` legge `GymInfo.first.info_email`: assicurarsi che `GymInfo` esista sempre nei test e negli ambienti.
 - La CI esegue `bin/brakeman`, `bin/importmap audit`, `bin/rubocop` e `bin/rails db:test:prepare test test:system`.
