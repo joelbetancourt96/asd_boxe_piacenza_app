@@ -112,7 +112,7 @@ gym_info = GymInfo.create!(
   city: "Piacenza",
   registered_office_address: "Via S. Giuseppe, 38, 29122 Piacenza PC",
   mobile_phone: "+393384105112",
-  info_email: "info.boxepiacenzacr@gmail.com",
+  info_email: "boxepiacenza@gmail.com",
   vat_number: "12345678901",
   fiscal_code: "1234567910"
 )

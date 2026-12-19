@@ -39,3 +39,6 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+# Log esportati da Render (contengono dati personali)
+/Errori.txt
+
