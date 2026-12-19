@@ -3,10 +3,11 @@
 Web app ufficiale della palestra ASD Boxe Piacenza (Palestra Bruno Orsi dal 1968): vetrina pubblica, corsi, pugili agonisti, contatti e area gestione atleti.
 
 ## Stack e struttura
-- **Backend:** Ruby 3.3.14, Rails 8.1, PostgreSQL, Active Storage (`:local` di default o fallback se `R2_BUCKET` è assente, `:cloudflare` R2 in prod quando configurato).
+- **Backend:** Ruby 3.3.14, Rails 8.1, PostgreSQL, Active Storage (`:local` di default in dev, `:cloudflare` su Cloudflare R2 in produzione — bucket `asd-boxe-piacenza-prod`, piano free 10 GB).
 - **Frontend:** ERB + Tailwind CSS v4 (`app/assets/tailwind/application.css`) + Vue 3 (via `importmap` nella navbar e script inline in `app/views/boxers/index.html.erb`).
-- **Hosting & DB:** Render (Web Service Docker + singolo DB PostgreSQL in regione Frankfurt). `config/database.yml` unifica `primary`, `cache`, `queue` e `cable` sullo stesso `DATABASE_URL`.
-- **Dominio (`app/models/`):** `User` (1:1 con `Profile`), `Profile` (`enum profile_type`: `admin`, `allenatore`, `atleta_agonista`, `amatore`), `AthleteDetail`, `Course`, `Enrollment`, `GymInfo`.
+- **Hosting & DB:** Render in regione Frankfurt — Web Service Docker piano **Starter** ($7/mese, SMTP in uscita sbloccate, niente stand-by) + PostgreSQL piano **Basic** ($6/mese, backup automatici, nessuna scadenza a 30 giorni). `config/database.yml` unifica `primary`, `cache`, `queue` e `cable` sullo stesso `DATABASE_URL`.
+- **Produzione:** live su **https://boxepiacenza.it** (dominio Aruba, scadenza 19/12/2027; `www.boxepiacenza.it` redirige al dominio principale; l'URL `https://asd-boxe-piacenza.onrender.com` resta abilitato).
+- **Modelli di dominio (`app/models/`):** `User` (1:1 con `Profile`), `Profile` (`enum profile_type`: `admin`, `allenatore`, `atleta_agonista`, `amatore`), `AthleteDetail`, `Course`, `Enrollment`, `GymInfo`.
 
 ## Comandi
 - Avvio dev: `bin/dev` (avvia Rails server + `tailwindcss:watch`)
@@ -18,8 +19,12 @@ Web app ufficiale della palestra ASD Boxe Piacenza (Palestra Bruno Orsi dal 1968
 - **Stile:** Seguire `rubocop-rails-omakase`.
 - **Trappole note nel DB/Codice:**
   - `profiles.isVisible` usa camelCase nel DB: rispettare il nome esatto della colonna.
-  - `@gym_info` è in cache per 24 ore (`Rails.cache.fetch("gym_info_global")`) in `ApplicationController`; nelle viste condivise usare sempre safe navigation (`@gym_info&.campo`).
-  - `db/seeds.rb` viene eseguito al primo avvio da `bin/rails db:prepare`: deve restare idempotente (`find_or_create_by!`) e includere sempre `password_confirmation` per `User`.
+  - `@gym_info` è in cache per 24 ore (`Rails.cache.fetch("gym_info_global")`) in `ApplicationController`; in tutte le viste (footer, Contatti, ecc.) usare sempre safe navigation (`@gym_info&.campo`).
+  - `db/seeds.rb` viene eseguito al primo avvio da `bin/rails db:prepare`: deve restare idempotente (`find_or_create_by!`, mai `destroy_all` su dati modificabili dalla società come `GymInfo`) e includere sempre `password_confirmation` per `User`.
+  - `config/storage.yml` (provider `cloudflare`/R2) richiede `request_checksum_calculation` e `response_checksum_validation` = `"when_required"`, altrimenti gli upload falliscono con `InvalidRequest`.
+  - Gmail SMTP in produzione: `From` = `r.joelbetancourt96@gmail.com` (deve coincidere con `SMTP_USERNAME`/`SMTP_USER` + App Password), `To` = `info.boxepiacenzacr@gmail.com`, `Reply-To` = email del visitatore. `GymInfo.info_email` alimenta la pagina Contatti: tenerlo allineato.
+  - Nota aperta: `ActiveStorage::PurgeJob` può lasciare blob orfani senza queue adapter persistente (`SOLID_QUEUE_IN_PUMA` non attivo); pulizia manuale con `ActiveStorage::Blob.unattached.find_each(&:purge)`.
+  - Nota aperta: `config.action_mailer.default_url_options` usa ancora `RENDER_EXTERNAL_HOSTNAME`; aggiornare a `boxepiacenza.it` se le email conterranno link.
   - La pagina `/boxers` carica i dati asincroni da `/boxers.json` tramite componente Vue 3.
 
 ## Flusso SDD e Memoria

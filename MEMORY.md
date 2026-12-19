@@ -2,25 +2,30 @@
 
 Memoria condivisa tra sessioni (max ~50 righe).
 
-## Stato attuale
-- App Rails 8.1 live su Render (`https://asd-boxe-piacenza.onrender.com`) tramite Docker in regione Frankfurt, con CI GitHub Actions verde (Ruby 3.3.14, RuboCop, Brakeman).
-- Database PostgreSQL (`asd-boxe-piacenza-db`) attivo e popolato via `db:seed`.
-- Storage attualmente su `:local` (effimero ad ogni re-deploy) e invio email tramite Gmail SMTP: mittente `r.joelbetancourt96@gmail.com`, destinatario `info.boxepiacenzacr@gmail.com`, Reply-To email del visitatore.
-- Pagine attive: Home, Chi siamo, Corsi, Contatti (`ContactMailer`), Pugili (`/boxers` + `/boxers.json` con filtro live, solo profili `isVisible: true`, gestione riservata ad `admin`), Signup/Login/Logout custom (`has_secure_password`).
+## Stato attuale (2026-12-19)
+- Sito live in produzione su **https://boxepiacenza.it** (dominio Aruba, scadenza 19/12/2027, 14,63 €/anno IVA incl.); `www` redirige al dominio principale e l'URL `https://asd-boxe-piacenza.onrender.com` resta abilitato.
+- Render: Web Service **Starter** ($7/mese, 0.5 CPU/512 MB, niente stand-by, porte SMTP sbloccate) + PostgreSQL **Basic** ($6/mese, backup automatici, nessuna scadenza a 30 giorni), regione Frankfurt, deploy Docker.
+- Password PostgreSQL ruotata via `ALTER USER` (DBeaver) e sincronizzata in `DATABASE_URL` su Render.
+- Storage immagini su **Cloudflare R2** (`asd-boxe-piacenza-prod`, free tier 10 GB); upload foto pugili verificato in produzione. Blob orfani ripuliti con `ActiveStorage::Blob.unattached.find_each(&:purge)`.
+- Email `/contatti` funzionante via Gmail SMTP 587: mittente `r.joelbetancourt96@gmail.com`, destinatario `info.boxepiacenzacr@gmail.com`, Reply-To email del visitatore.
+- Pagine attive: Home, Chi siamo, Corsi, Contatti, Pugili (`/boxers` + `/boxers.json` con filtro live e `isVisible: true`, edit solo admin), Signup/Login/Logout custom (`has_secure_password`).
+- CI GitHub Actions verde: `bin/brakeman`, `bin/importmap audit`, `bin/rubocop`, `bin/rails test` + `test:system`.
 
 ## Decisioni (e perché)
-- **Strategia a costo zero iniziale:** Web Service e DB su piano Render Free in attesa dei dati di pagamento della società (entro 30 giorni va effettuato l'upgrade del DB per evitarne la scadenza).
-- **Storage temporaneo `:local` con fallback su `:cloudflare` R2:** Predisposto in `config/storage.yml` ma attivabile via `ENV` appena la dirigenza fornisce accesso per Cloudflare R2.
-- **Autenticazione custom e Vue 3 mirato:** `has_secure_password` invece di Devise per controllo completo; Vue 3 solo su navbar mobile e filtro pugili senza trasformare l'app in SPA.
-- **Cache di 24h su `GymInfo.first`:** Evita query ripetute su header e footer.
+- **Piani a pagamento attivati:** Starter + DB Basic per eliminare stand-by, scadenza DB e blocco SMTP del piano Free.
+- **R2 free tier** invece dello storage locale: le foto pugili non sono più effimere ai re-deploy.
+- **`request_checksum_calculation` / `response_checksum_validation` = `when_required`** in `config/storage.yml`: senza questa patch gli upload R2 fallivano con `InvalidRequest`.
+- **Autenticazione custom + Vue 3 mirato:** `has_secure_password` invece di Devise; Vue solo su navbar mobile e filtro pugili.
+- **Cache 24h su `GymInfo.first`:** riduce query ripetute su header e footer.
 
 ## Apprendimenti ed errori da evitare
-- **Bug aperto — Invio mail `/contatti` in produzione:** diagnosticato `Net::OpenTimeout` su `smtp.gmail.com:587`: Render Free blocca le porte SMTP in uscita. In attesa del piano a pagamento; resta attivo il logging dell'eccezione in `ContactsController#create`.
-- **Fix (2026-12-10):** rimossi i `puts` di debug da `SessionsController#create` (il login con email inesistente non va più in 500) e aggiunto il filtro `isVisible: true` in `BoxersController#index`; coperti da test in `test/controllers/sessions_controller_test.rb` e `test/controllers/boxers_controller_test.rb`.
-- **Seeds idempotenti (2026-12-19):** `GymInfo` usa `find_or_create_by!` (niente `destroy_all`) per non cancellare modifiche fatte dalla società; footer e pagina Contatti usano safe navigation su tutti i campi `@gym_info` (testata con `GymInfo` assente).
-- `ContactMailer#submission_email` invia a `info.boxepiacenzacr@gmail.com` con `reply_to` dell'utente; il mittente deve coincidere con `SMTP_USERNAME` (o `SMTP_USER`) e usare una App Password Gmail. `GymInfo.info_email` alimenta la pagina Contatti: tenerlo allineato.
-- La CI esegue `bin/brakeman`, `bin/importmap audit`, `bin/rubocop` e `bin/rails db:test:prepare test test:system`.
+- **Nota aperta — blob orfani Active Storage:** sovrascrivendo un allegato, `ActiveStorage::PurgeJob` può lasciare blob orfani finché non si attiva un queue adapter persistente (Solid Queue + `SOLID_QUEUE_IN_PUMA`, già predisposti ma non attivi).
+- **Nota aperta — `default_url_options`:** in produzione usa ancora `RENDER_EXTERNAL_HOSTNAME` (`asd-boxe-piacenza.onrender.com`); se le email conterranno link, passare a `boxepiacenza.it`.
+- **Fix (2026-12-19):** footer e pagina Contatti con safe navigation `@gym_info&.`; `GymInfo` nei seed con `find_or_create_by!` (niente `destroy_all`).
+- **Fix (2026-12-10):** rimossi i `puts` da `SessionsController#create` (login con email inesistente non più 500) e filtro `isVisible: true` in `/boxers.json`; test di regressione.
+- `ContactMailer` usa come mittente `SMTP_USERNAME`/`SMTP_USER` Gmail + App Password; `GymInfo.info_email` alimenta la pagina Contatti: tenerlo allineato.
 
 ## Prossimi step
+- Valutare attivazione Solid Queue (`SOLID_QUEUE_IN_PUMA`) per purge degli allegati e job.
+- Aggiornare `default_url_options` a `https://boxepiacenza.it` quando serviranno link nelle email.
 - Completare setup SDD e subagenti in `.opencode/`.
-- Al ricevimento dei dati dalla dirigenza: configurare variabili `R2_*` su Render, passare alla Gmail ufficiale e fare upgrade del DB Render.
