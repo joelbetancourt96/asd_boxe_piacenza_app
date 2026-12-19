@@ -44,6 +44,6 @@
     </div>
   </div>
   <div class="border-t border-slate-800 px-4 py-6 text-center text-sm text-white sm:px-6 lg:px-8">
-    <%= @gym_info.gym_name %> - <%= t('.fiscal_code') %> <%= @gym_info.fiscal_code %> - <%= t('.vat_number') %> <%= @gym_info.vat_number %>
+    <%= @gym_info&.gym_name %> - <%= t('.fiscal_code') %> <%= @gym_info&.fiscal_code %> - <%= t('.vat_number') %> <%= @gym_info&.vat_number %>
   </div>
 </footer>

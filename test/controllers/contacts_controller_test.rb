@@ -12,6 +12,20 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     }
   end
 
+  test "renders the contact page" do
+    get contactus_url
+
+    assert_response :success
+  end
+
+  test "renders the contact page when GymInfo is missing" do
+    GymInfo.delete_all
+
+    get contactus_url
+
+    assert_response :success
+  end
+
   test "sends the contact email and redirects with notice" do
     assert_difference -> { ActionMailer::Base.deliveries.count }, 1 do
       post contactus_create_url, params: @contact_params

@@ -17,6 +17,7 @@ Memoria condivisa tra sessioni (max ~50 righe).
 ## Apprendimenti ed errori da evitare
 - **Bug aperto — Invio mail `/contatti` in produzione:** diagnosticato `Net::OpenTimeout` su `smtp.gmail.com:587`: Render Free blocca le porte SMTP in uscita. In attesa del piano a pagamento; resta attivo il logging dell'eccezione in `ContactsController#create`.
 - **Fix (2026-12-10):** rimossi i `puts` di debug da `SessionsController#create` (il login con email inesistente non va più in 500) e aggiunto il filtro `isVisible: true` in `BoxersController#index`; coperti da test in `test/controllers/sessions_controller_test.rb` e `test/controllers/boxers_controller_test.rb`.
+- **Seeds idempotenti (2026-12-19):** `GymInfo` usa `find_or_create_by!` (niente `destroy_all`) per non cancellare modifiche fatte dalla società; footer e pagina Contatti usano safe navigation su tutti i campi `@gym_info` (testata con `GymInfo` assente).
 - `ContactMailer#submission_email` invia a `boxepiacenza@gmail.com` con `reply_to` dell'utente; il mittente deve coincidere con `SMTP_USERNAME` (o `SMTP_USER`) e usare una App Password Gmail. `GymInfo.info_email` alimenta la pagina Contatti: tenerlo allineato.
 - La CI esegue `bin/brakeman`, `bin/importmap audit`, `bin/rubocop` e `bin/rails db:test:prepare test test:system`.
 

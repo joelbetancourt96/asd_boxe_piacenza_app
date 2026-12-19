@@ -102,20 +102,17 @@ enrollment = Enrollment.find_or_create_by!(profile: profile, course: course_agon
 end
 
 # Gym Info
-GymInfo.destroy_all
-
-gym_info = GymInfo.create!(
-  gym_name: "ASD Boxe Piacenza",
-  gym_address: "Via Fratelli Alberici",
-  gym_subaddress: "Palazzetto dello sport",
-  zip_code: "29121",
-  city: "Piacenza",
-  registered_office_address: "Via S. Giuseppe, 38, 29122 Piacenza PC",
-  mobile_phone: "+393384105112",
-  info_email: "boxepiacenza@gmail.com",
-  vat_number: "12345678901",
-  fiscal_code: "1234567910"
-)
+GymInfo.find_or_create_by!(gym_name: "ASD Boxe Piacenza") do |g|
+  g.gym_address = "Via Fratelli Alberici"
+  g.gym_subaddress = "Palazzetto dello sport"
+  g.zip_code = "29121"
+  g.city = "Piacenza"
+  g.registered_office_address = "Via S. Giuseppe, 38, 29122 Piacenza PC"
+  g.mobile_phone = "+393384105112"
+  g.info_email = "boxepiacenza@gmail.com"
+  g.vat_number = "12345678901"
+  g.fiscal_code = "1234567910"
+end
 
 admin_email = ENV.fetch("ADMIN_EMAIL", "admin@boxepiacenza.it")
 admin_password = ENV.fetch("ADMIN_PASSWORD", "CambiamiSubito123!")
