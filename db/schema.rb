@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_08_27_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_205321) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -54,6 +54,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_27_000000) do
     t.datetime "updated_at", null: false
     t.boolean "is_pro", default: false, null: false
     t.string "nickname"
+    t.index ["fpi_card_id"], name: "index_athlete_details_on_fpi_card_id", unique: true
     t.index ["profile_id"], name: "index_athlete_details_on_profile_id"
   end
 
@@ -103,7 +104,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_27_000000) do
     t.string "first_name"
     t.string "last_name"
     t.integer "profile_type"
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "isVisible", default: true, null: false

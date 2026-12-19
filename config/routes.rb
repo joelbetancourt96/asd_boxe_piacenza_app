@@ -29,5 +29,5 @@ Rails.application.routes.draw do
   get "privacy-policy", to: "static_pages#privacy_policy", as: :privacy_policy
   get "cookie-policy", to: "static_pages#cookie_policy", as: :cookie_policy
 
-  resources :boxers, only: [ :index, :edit, :update ]
+  resources :boxers, only: [ :index, :new, :create, :edit, :update ]
 end

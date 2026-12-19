@@ -6,11 +6,22 @@ it:
   activerecord:
     models:
       profile: "Profilo"
+      athlete_detail: "Dettagli atleta"
     attributes:
       profile:
         first_name: "Nome"
         last_name: "Cognome"
         profile_type: "Tipo profilo"
+        profile_image: "Foto"
+      athlete_detail:
+        fpi_card_id: "FPI Card ID"
+        category: "Categoria"
+        wins: "Vittorie"
+        draws: "Pareggi"
+        losses: "Sconfitte"
+        weight: "Peso"
+        nickname: "Nickname"
+        is_pro: "Atleta PRO"
     errors:
       models:
         profile:
