@@ -109,7 +109,7 @@ GymInfo.find_or_create_by!(gym_name: "ASD Boxe Piacenza") do |g|
   g.city = "Piacenza"
   g.registered_office_address = "Via S. Giuseppe, 38, 29122 Piacenza PC"
   g.mobile_phone = "+393384105112"
-  g.info_email = "boxepiacenza@gmail.com"
+  g.info_email = "info.boxepiacenzacr@gmail.com"
   g.vat_number = "12345678901"
   g.fiscal_code = "1234567910"
 end

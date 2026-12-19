@@ -8,7 +8,7 @@ class ContactMailer < ApplicationMailer
     @message = contact_params[:message]
 
     mail(
-      to: "Info.boxepiacenzacr@gmail.com",
+      to: "info.boxepiacenzacr@gmail.com",
       reply_to: @email,
       subject: "Nuovo messaggio di contatto da #{@name} #{@lastname}"
     )
