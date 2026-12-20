@@ -1,6 +1,6 @@
 class BoxersController < ApplicationController
   before_action :set_boxer, only: [ :edit, :update ]
-  before_action :require_admin!, only: [ :edit, :update ]
+  before_action :require_admin!, only: [ :new, :create, :edit, :update ]
 
   def index
     respond_to do |format|
@@ -37,6 +37,23 @@ class BoxersController < ApplicationController
     end
   end
 
+  def new
+    @boxer = Profile.new(profile_type: :atleta_agonista)
+    build_default_athlete_detail
+  end
+
+  def create
+    @boxer = Profile.new(create_profile_params)
+    @boxer.profile_type = :atleta_agonista
+    build_default_athlete_detail if @boxer.athlete_detail.nil?
+
+    if @boxer.save
+      redirect_to boxers_path, notice: "Pugile creato con successo."
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
   def edit
     @boxer.build_athlete_detail if @boxer.athlete_detail.nil?
   end
@@ -64,6 +81,28 @@ class BoxersController < ApplicationController
 
   def admin_user?
     current_user.present? && current_user.profile.present? && current_user.profile.admin?
+  end
+
+  def create_profile_params
+    params.require(:profile).permit(
+      :first_name,
+      :last_name,
+      :profile_image,
+      athlete_detail_attributes: [
+        :fpi_card_id,
+        :wins,
+        :draws,
+        :losses,
+        :weight,
+        :category,
+        :is_pro,
+        :nickname
+      ]
+    )
+  end
+
+  def build_default_athlete_detail
+    @boxer.build_athlete_detail(wins: 0, draws: 0, losses: 0, is_pro: false)
   end
 
   def profile_params

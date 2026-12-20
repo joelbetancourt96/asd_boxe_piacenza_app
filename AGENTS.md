@@ -25,7 +25,9 @@ Web app ufficiale della palestra ASD Boxe Piacenza (Palestra Bruno Orsi dal 1968
   - Gmail SMTP in produzione: `From` = `r.joelbetancourt96@gmail.com` (deve coincidere con `SMTP_USERNAME`/`SMTP_USER` + App Password), `To` = `info.boxepiacenzacr@gmail.com`, `Reply-To` = email del visitatore. `GymInfo.info_email` alimenta la pagina Contatti: tenerlo allineato.
   - Nota aperta: `ActiveStorage::PurgeJob` può lasciare blob orfani senza queue adapter persistente (`SOLID_QUEUE_IN_PUMA` non attivo); pulizia manuale con `ActiveStorage::Blob.unattached.find_each(&:purge)`.
   - Nota aperta: `config.action_mailer.default_url_options` usa ancora `RENDER_EXTERNAL_HOSTNAME`; aggiornare a `boxepiacenza.it` se le email conterranno link.
-  - La pagina `/boxers` carica i dati asincroni da `/boxers.json` tramite componente Vue 3.
+  - `Profile` ha `belongs_to :user, optional: true`: i pugili creati da `/boxers/new` non hanno account (`user_id: nil`) e non possono fare login finché non viene collegato un `User`; non assumere `profile.user` presente.
+  - `/boxers/new` è admin-only, non permette `profile_type` nei params e forza `atleta_agonista` + `isVisible: true`; `athlete_details.fpi_card_id` è unico (validazione + indice DB). Il form di creazione/modifica condivide `app/views/boxers/_form.html.erb`.
+  - La pagina `/boxers` carica i dati asincroni da `/boxers.json` tramite componente Vue 3; il pulsante "Nuovo pugile" è visibile solo se `isAdmin` (nessuna modifica al contratto JSON).
 
 ## Flusso SDD e Memoria
 - Leggi `MEMORY.md`, `docs/constitution.md` e la spec attiva (`specs/NNN-*/`) prima di toccare codice.

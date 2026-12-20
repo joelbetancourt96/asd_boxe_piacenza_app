@@ -17,4 +17,125 @@ class BoxersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_empty response.parsed_body["boxers"]
   end
+
+  test "new redirects anonymous users to login" do
+    get new_boxer_url
+
+    assert_redirected_to login_url
+  end
+
+  test "new redirects non admin users to login" do
+    sign_in_as users(:one)
+
+    get new_boxer_url
+
+    assert_redirected_to login_url
+  end
+
+  test "new renders the form for admins without account or profile type fields" do
+    sign_in_as users(:two)
+
+    get new_boxer_url
+
+    assert_response :success
+    assert_select "form[action=?]", boxers_path
+    assert_not_includes response.body, "profile[profile_type]"
+    assert_not_includes response.body, "user[email]"
+  end
+
+  test "admin creates a visible athlete profile without user or athlete detail defaults" do
+    sign_in_as users(:two)
+
+    assert_difference [ "Profile.count", "AthleteDetail.count" ], 1 do
+      assert_no_difference "User.count" do
+        post boxers_url, params: valid_boxer_params
+      end
+    end
+
+    assert_redirected_to boxers_url
+    assert_equal "Pugile creato con successo.", flash[:notice]
+
+    boxer = Profile.order(:id).last
+    assert_nil boxer.user_id
+    assert_equal "atleta_agonista", boxer.profile_type
+    assert_equal true, boxer.isVisible
+    assert_equal "TESS999", boxer.athlete_detail.fpi_card_id
+    assert_equal "Pesi Leggeri", boxer.athlete_detail.category
+    assert_equal 2, boxer.athlete_detail.wins
+    assert_equal 1, boxer.athlete_detail.draws
+    assert_equal 0, boxer.athlete_detail.losses
+    assert_equal 61.5, boxer.athlete_detail.weight.to_f
+    assert_equal "Il Lampo", boxer.athlete_detail.nickname
+
+    get boxers_url(format: :json)
+    assert_includes response.parsed_body["boxers"].map { |item| item["id"] }, boxer.id
+  end
+
+  test "admin cannot create non athlete profiles from the boxer form" do
+    sign_in_as users(:two)
+    params = valid_boxer_params
+    params[:profile][:profile_type] = "admin"
+
+    post boxers_url, params: params
+
+    assert_redirected_to boxers_url
+    assert_equal "atleta_agonista", Profile.order(:id).last.profile_type
+  end
+
+  test "admin create renders errors for invalid data" do
+    sign_in_as users(:two)
+    params = valid_boxer_params
+    params[:profile][:first_name] = ""
+    params[:profile][:athlete_detail_attributes][:fpi_card_id] = athlete_details(:one).fpi_card_id
+
+    assert_no_difference [ "Profile.count", "AthleteDetail.count" ] do
+      post boxers_url, params: params
+    end
+
+    assert_response :unprocessable_entity
+  end
+
+  test "non admin cannot create boxers" do
+    sign_in_as users(:one)
+
+    assert_no_difference [ "Profile.count", "AthleteDetail.count", "User.count" ] do
+      post boxers_url, params: valid_boxer_params
+    end
+
+    assert_redirected_to login_url
+  end
+
+  test "admin renders edit form with profile type selector" do
+    sign_in_as users(:two)
+
+    get edit_boxer_url(profiles(:one))
+
+    assert_response :success
+    assert_includes response.body, "profile[profile_type]"
+  end
+
+  private
+
+  def sign_in_as(user)
+    post login_url, params: { email: user.email, password: "password123" }
+  end
+
+  def valid_boxer_params
+    {
+      profile: {
+        first_name: "Luca",
+        last_name: "Bianchi",
+        athlete_detail_attributes: {
+          fpi_card_id: "TESS999",
+          category: "Pesi Leggeri",
+          wins: 2,
+          draws: 1,
+          losses: 0,
+          weight: 61.5,
+          nickname: "Il Lampo",
+          is_pro: "0"
+        }
+      }
+    }
+  end
 end
