@@ -41,6 +41,17 @@ class Admin::BoxersControllerTest < ActionDispatch::IntegrationTest
     assert profiles(:two).reload.isVisible
   end
 
+  test "admin toggle preserves list state in redirect" do
+    sign_in_as users(:two)
+
+    patch admin_boxer_visibility_url(profiles(:one), q: "rossi", sort: "first_name", direction: "desc", page: "2"),
+          params: { visible: "0" }
+
+    assert_response :redirect
+    assert_equal admin_settings_url(q: "rossi", sort: "first_name", direction: "desc", page: 2, anchor: "pugili"), response.location
+    assert_not profiles(:one).reload.isVisible
+  end
+
   test "redirects anonymous users to login on destroy" do
     assert_no_difference [ "Profile.count", "AthleteDetail.count", "User.count", "Enrollment.count" ] do
       delete admin_boxer_url(profiles(:one))
@@ -100,5 +111,16 @@ class Admin::BoxersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
     assert Profile.exists?(profiles(:two).id)
+  end
+
+  test "admin destroy preserves list state in redirect" do
+    boxer = Profile.create!(first_name: "Luca", last_name: "Bianchi", profile_type: :atleta_agonista)
+    sign_in_as users(:two)
+
+    delete admin_boxer_url(boxer, q: "bianchi", sort: "first_name", direction: "desc", page: "2")
+
+    assert_response :redirect
+    assert_equal admin_settings_url(q: "bianchi", sort: "first_name", direction: "desc", page: 2, anchor: "pugili"), response.location
+    assert_not Profile.exists?(boxer.id)
   end
 end

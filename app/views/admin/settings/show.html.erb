@@ -26,13 +26,55 @@
           <%= link_to "Nuovo pugile", new_boxer_path, class: "inline-flex min-h-[44px] items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-500" %>
         </div>
 
-        <% if @boxers.any? %>
-          <div class="mt-6 overflow-x-auto">
-            <table class="w-full min-w-[640px] border-collapse text-left text-sm">
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <%= form_with url: admin_settings_path(anchor: "pugili"), method: :get, local: true, class: "flex w-full max-w-lg flex-col gap-2 sm:flex-row" do %>
+            <% admin_boxers_state.except(:q).each do |key, value| %>
+              <%= hidden_field_tag key, value %>
+            <% end %>
+            <div class="relative flex-1">
+              <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </span>
+              <%= search_field_tag :q, @search_query,
+                                   placeholder: "Cerca per nome o cognome...",
+                                   "aria-label": "Cerca pugile per nome o cognome",
+                                   class: "w-full rounded-xl border border-slate-700 bg-slate-950 py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-500 transition focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20" %>
+            </div>
+            <%= submit_tag "Cerca", name: nil, class: "inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-500 sm:w-auto" %>
+          <% end %>
+          <% if @search_query.present? %>
+            <%= link_to "Azzera ricerca", admin_settings_list_path(q: nil), class: "inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
+          <% end %>
+        </div>
+
+        <% if @total_count.positive? %>
+          <% per_page = Admin::SettingsController::PER_PAGE %>
+          <% first_index = (@page - 1) * per_page + 1 %>
+          <% last_index = [ @page * per_page, @total_count ].min %>
+
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full min-w-[720px] border-collapse text-left text-sm">
               <caption class="sr-only">Elenco dei pugili con visibilità e azioni</caption>
               <thead>
                 <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-500">
-                  <th scope="col" class="px-2 py-3 font-bold">Nome e cognome</th>
+                  <th scope="col" aria-sort="<%= @sort_column == 'last_name' ? (@sort_direction == 'asc' ? 'ascending' : 'descending') : 'none' %>" class="px-2 py-3 font-bold">
+                    <%= link_to admin_settings_sort_path("last_name"), class: "inline-flex items-center gap-1 uppercase tracking-wider transition hover:text-white" do %>
+                      Cognome
+                      <% if @sort_column == "last_name" %>
+                        <span aria-hidden="true"><%= @sort_direction == "asc" ? "▲" : "▼" %></span>
+                      <% end %>
+                    <% end %>
+                  </th>
+                  <th scope="col" aria-sort="<%= @sort_column == 'first_name' ? (@sort_direction == 'asc' ? 'ascending' : 'descending') : 'none' %>" class="px-2 py-3 font-bold">
+                    <%= link_to admin_settings_sort_path("first_name"), class: "inline-flex items-center gap-1 uppercase tracking-wider transition hover:text-white" do %>
+                      Nome
+                      <% if @sort_column == "first_name" %>
+                        <span aria-hidden="true"><%= @sort_direction == "asc" ? "▲" : "▼" %></span>
+                      <% end %>
+                    <% end %>
+                  </th>
                   <th scope="col" class="px-2 py-3 font-bold">Nickname</th>
                   <th scope="col" class="px-2 py-3 font-bold">Peso</th>
                   <th scope="col" class="px-2 py-3 font-bold">FPI Card</th>
@@ -43,9 +85,8 @@
               <tbody class="divide-y divide-slate-800">
                 <% @boxers.each do |boxer| %>
                   <tr class="align-middle">
-                    <td class="px-2 py-3 font-semibold text-white">
-                      <%= boxer.last_name %> <%= boxer.first_name %>
-                    </td>
+                    <td class="px-2 py-3 font-semibold text-white"><%= boxer.last_name %></td>
+                    <td class="px-2 py-3 font-semibold text-white"><%= boxer.first_name %></td>
                     <td class="px-2 py-3 text-slate-300"><%= boxer.athlete_detail&.nickname.presence || "—" %></td>
                     <td class="px-2 py-3 text-slate-300">
                       <% weight = boxer.athlete_detail&.weight %>
@@ -53,7 +94,7 @@
                     </td>
                     <td class="px-2 py-3 text-slate-300"><%= boxer.athlete_detail&.fpi_card_id.presence || "—" %></td>
                     <td class="px-2 py-3">
-                      <%= form_with url: admin_boxer_visibility_path(boxer), method: :patch, class: "flex items-center gap-2" do %>
+                      <%= form_with url: admin_boxer_visibility_path(boxer, admin_boxers_state(page: @page)), method: :patch, class: "flex items-center gap-2" do %>
                         <%= hidden_field_tag :visible, "0", id: nil %>
                         <%= check_box_tag :visible, "1", boxer.isVisible,
                                           id: "boxer_visible_#{boxer.id}",
@@ -71,7 +112,7 @@
                     <td class="px-2 py-3">
                       <div class="flex items-center justify-end gap-2">
                         <%= link_to "Modifica", edit_boxer_path(boxer), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
-                        <%= button_to "Elimina", admin_boxer_path(boxer),
+                        <%= button_to "Elimina", admin_boxer_path(boxer, admin_boxers_state(page: @page)),
                                       method: :delete,
                                       class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-red-900/60 px-4 py-2 text-xs font-semibold text-red-300 transition hover:border-red-500 hover:bg-red-600 hover:text-white",
                                       form: { class: "inline", onsubmit: "return confirm('Eliminare definitivamente il pugile? Verranno rimossi profilo, dati agonistici e account collegato.')" } %>
@@ -82,6 +123,41 @@
               </tbody>
             </table>
           </div>
+
+          <div class="mt-6 flex flex-col gap-4 border-t border-slate-800 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-sm text-slate-400">
+              Mostrati <span class="font-semibold text-white"><%= first_index %>–<%= last_index %></span>
+              di <span class="font-semibold text-white"><%= @total_count %></span> <%= @total_count == 1 ? "pugile" : "pugili" %>
+            </p>
+
+            <% if @total_pages > 1 %>
+              <nav aria-label="Paginazione pugili" class="flex flex-wrap items-center gap-2">
+                <% if @page > 1 %>
+                  <%= link_to "Precedente", admin_settings_list_path(page: @page - 1), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
+                <% else %>
+                  <span aria-disabled="true" class="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center rounded-xl border border-slate-800 px-4 py-2 text-xs font-semibold text-slate-600">Precedente</span>
+                <% end %>
+
+                <% (1..@total_pages).each do |page_number| %>
+                  <% if page_number == @page %>
+                    <span aria-current="page" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-white px-3 py-2 text-sm font-black text-black"><%= page_number %></span>
+                  <% else %>
+                    <%= link_to page_number, admin_settings_list_path(page: page_number), "aria-label": "Pagina #{page_number}", class: "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-700 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
+                  <% end %>
+                <% end %>
+
+                <% if @page < @total_pages %>
+                  <%= link_to "Successiva", admin_settings_list_path(page: @page + 1), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
+                <% else %>
+                  <span aria-disabled="true" class="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center rounded-xl border border-slate-800 px-4 py-2 text-xs font-semibold text-slate-600">Successiva</span>
+                <% end %>
+              </nav>
+            <% end %>
+          </div>
+        <% elsif @search_query.present? %>
+          <p class="mt-6 rounded-2xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-400">
+            Nessun pugile trovato per “<%= @search_query %>”.
+          </p>
         <% else %>
           <p class="mt-6 rounded-2xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-400">
             Nessun pugile presente. Creane uno nuovo per iniziare.

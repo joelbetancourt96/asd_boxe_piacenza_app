@@ -30,18 +30,24 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Dati palestra"
   end
 
-  test "shows the boxers table with inline visibility toggle" do
+  test "shows the boxers table with search, sortable headers and inline actions" do
     sign_in_as users(:two)
 
     get admin_settings_url
 
-    assert_select "table"
-    assert_select "th", text: "Nome e cognome"
+    assert_select "form[action=?][method=get]", admin_settings_path(anchor: "pugili") do
+      assert_select "input[name=q]"
+      assert_select "input[name=visible]", count: 0
+      assert_select "input[type=submit][value=Cerca]"
+    end
+    assert_select "th a", text: /Cognome/
+    assert_select "th a", text: /Nome/
     assert_select "th", text: "Nickname"
     assert_select "th", text: "Peso"
     assert_select "th", text: "FPI Card"
     assert_select "th", text: "Visibile"
-    assert_select "td", text: /Rossi Mario/
+    assert_select "tbody tr", count: 1
+    assert_equal [ [ "Rossi", "Mario" ] ], table_names
     assert_select "td", text: "Il Toro"
     assert_select "td", text: /75\.5 kg/
     assert_select "td", text: "TESS001"
@@ -54,6 +60,137 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "sorts by last name ascending by default with first name as tie breaker" do
+    create_boxer(first_name: "Luca", last_name: "Bianchi")
+    create_boxer(first_name: "Anna", last_name: "Bianchi")
+    sign_in_as users(:two)
+
+    get admin_settings_url
+
+    assert_equal [
+      [ "Bianchi", "Anna" ],
+      [ "Bianchi", "Luca" ],
+      [ "Rossi", "Mario" ]
+    ], table_names
+  end
+
+  test "sorts by first name and last name in both directions" do
+    create_boxer(first_name: "Luca", last_name: "Bianchi")
+    create_boxer(first_name: "Anna", last_name: "Bianchi")
+    sign_in_as users(:two)
+
+    get admin_settings_url(sort: "first_name", direction: "asc")
+    assert_equal [
+      [ "Bianchi", "Anna" ],
+      [ "Bianchi", "Luca" ],
+      [ "Rossi", "Mario" ]
+    ], table_names
+
+    get admin_settings_url(sort: "first_name", direction: "desc")
+    assert_equal [
+      [ "Rossi", "Mario" ],
+      [ "Bianchi", "Luca" ],
+      [ "Bianchi", "Anna" ]
+    ], table_names
+
+    get admin_settings_url(sort: "last_name", direction: "desc")
+    assert_equal [
+      [ "Rossi", "Mario" ],
+      [ "Bianchi", "Anna" ],
+      [ "Bianchi", "Luca" ]
+    ], table_names
+  end
+
+  test "falls back to default ordering for invalid sort params" do
+    create_boxer(first_name: "Luca", last_name: "Bianchi")
+    sign_in_as users(:two)
+
+    get admin_settings_url(sort: "id", direction: "sideways")
+
+    assert_equal [
+      [ "Bianchi", "Luca" ],
+      [ "Rossi", "Mario" ]
+    ], table_names
+  end
+
+  test "paginates boxers ten per page" do
+    12.times do |index|
+      create_boxer(first_name: format("Nome%02d", index), last_name: format("Cognome%02d", index))
+    end
+    sign_in_as users(:two)
+
+    get admin_settings_url
+
+    assert_select "tbody tr", count: 10
+    assert_select "p", text: /Mostrati\s+1–10\s+di\s+13\s+pugili/
+    assert_select 'nav[aria-label="Paginazione pugili"] a[href=?]', admin_settings_path(page: 2, anchor: "pugili"), text: "2"
+    assert_select 'nav[aria-label="Paginazione pugili"] a', text: "Successiva"
+
+    get admin_settings_url(page: 2)
+
+    assert_select "tbody tr", count: 3
+    assert_select "p", text: /Mostrati\s+11–13\s+di\s+13\s+pugili/
+    assert_equal [
+      [ "Cognome10", "Nome10" ],
+      [ "Cognome11", "Nome11" ],
+      [ "Rossi", "Mario" ]
+    ], table_names
+    assert_select 'nav[aria-label="Paginazione pugili"] a', text: "Precedente"
+
+    get admin_settings_url(page: 99)
+
+    assert_response :success
+    assert_select "tbody tr", count: 3
+  end
+
+  test "searches boxers by first name, last name or full name" do
+    create_boxer(first_name: "Marco", last_name: "Bianchi")
+    create_boxer(first_name: "Luca", last_name: "Verdi")
+    sign_in_as users(:two)
+
+    get admin_settings_url(q: "marco")
+    assert_equal [ [ "Bianchi", "Marco" ] ], table_names
+
+    get admin_settings_url(q: "VERDI")
+    assert_equal [ [ "Verdi", "Luca" ] ], table_names
+
+    get admin_settings_url(q: "Mario Rossi")
+    assert_equal [ [ "Rossi", "Mario" ] ], table_names
+
+    get admin_settings_url(q: "rossi mario")
+    assert_equal [ [ "Rossi", "Mario" ] ], table_names
+  end
+
+  test "escapes wildcard characters in search and shows empty state" do
+    sign_in_as users(:two)
+
+    get admin_settings_url(q: "%")
+
+    assert_response :success
+    assert_select "table", count: 0
+    assert_select "p", text: /Nessun pugile trovato per “%”/
+    assert_select "a[href=?]", admin_settings_path(anchor: "pugili"), text: "Azzera ricerca"
+  end
+
+  test "preserves list state in pagination, sort and row action links" do
+    11.times do |index|
+      create_boxer(first_name: format("Nome%02d", index), last_name: format("Cognome%02d", index))
+    end
+    page_two_boxer = Profile.find_by!(last_name: "Cognome09")
+    sign_in_as users(:two)
+
+    get admin_settings_url(q: "o", sort: "first_name", direction: "asc")
+
+    assert_select "form[action=?]", admin_boxer_visibility_path(profiles(:one), q: "o", sort: "first_name")
+    assert_select "form[action=?]", admin_boxer_path(profiles(:one), q: "o", sort: "first_name")
+    assert_select 'nav[aria-label="Paginazione pugili"] a[href=?]', admin_settings_path(q: "o", sort: "first_name", page: 2, anchor: "pugili")
+
+    get admin_settings_url(q: "o", sort: "first_name", direction: "asc", page: 2)
+
+    assert_select "form[action=?]", admin_boxer_visibility_path(page_two_boxer, q: "o", sort: "first_name", page: 2)
+    assert_select 'nav[aria-label="Paginazione pugili"] a[href=?]', admin_settings_path(q: "o", sort: "first_name", anchor: "pugili"), text: "Precedente"
+  end
+
   test "admin root renders the settings dashboard" do
     sign_in_as users(:two)
 
@@ -61,5 +198,17 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", /Impostazioni/
+  end
+
+  private
+
+  def create_boxer(first_name:, last_name:)
+    Profile.create!(first_name: first_name, last_name: last_name, profile_type: :atleta_agonista)
+  end
+
+  def table_names
+    css_select("tbody tr").map do |row|
+      row.css("td").first(2).map { |cell| cell.text.strip }
+    end
   end
 end

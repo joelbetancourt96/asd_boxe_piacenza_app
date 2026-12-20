@@ -5,10 +5,10 @@ class Admin::BoxersController < Admin::BaseController
     visible = params[:visible].to_s == "1"
 
     if @boxer.update(isVisible: visible)
-      redirect_to admin_settings_path(anchor: "pugili"),
+      redirect_to settings_redirect_path,
                   notice: "#{@boxer.first_name} #{@boxer.last_name} è ora #{visible ? 'visibile' : 'nascosto'} nella pagina Pugili."
     else
-      redirect_to admin_settings_path(anchor: "pugili"),
+      redirect_to settings_redirect_path,
                   alert: "Impossibile aggiornare la visibilità del pugile."
     end
   end
@@ -23,10 +23,10 @@ class Admin::BoxersController < Admin::BaseController
       user&.destroy!
     end
 
-    redirect_to admin_settings_path(anchor: "pugili"),
+    redirect_to settings_redirect_path,
                 notice: "#{boxer_name} è stato eliminato definitivamente."
   rescue ActiveRecord::RecordNotDestroyed, ActiveRecord::InvalidForeignKey
-    redirect_to admin_settings_path(anchor: "pugili"),
+    redirect_to settings_redirect_path,
                 alert: "Impossibile eliminare il pugile."
   end
 
@@ -34,5 +34,15 @@ class Admin::BoxersController < Admin::BaseController
 
   def set_boxer
     @boxer = Profile.where(profile_type: :atleta_agonista).find(params[:id])
+  end
+
+  def settings_redirect_path
+    state = {}
+    state[:q] = params[:q].to_s.strip if params[:q].present?
+    state[:sort] = params[:sort] if Admin::SettingsController::SORT_COLUMNS.include?(params[:sort])
+    state[:direction] = params[:direction] if Admin::SettingsController::SORT_DIRECTIONS.include?(params[:direction])
+    state[:page] = params[:page].to_i if params[:page].to_i > 1
+
+    admin_settings_path(**state, anchor: "pugili")
   end
 end

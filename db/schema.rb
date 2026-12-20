@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_205321) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -108,6 +108,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_205321) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "isVisible", default: true, null: false
+    t.index ["profile_type", "last_name", "first_name"], name: "index_profiles_on_profile_type_and_names"
     t.index ["user_id"], name: "index_profiles_on_user_id"
   end
 
