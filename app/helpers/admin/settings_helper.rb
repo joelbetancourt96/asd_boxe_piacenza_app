@@ -16,4 +16,21 @@ module Admin::SettingsHelper
     direction = @sort_column == column && @sort_direction == "asc" ? "desc" : "asc"
     admin_settings_list_path(sort: column, direction: direction)
   end
+
+  # Compact page list: first, last and a window around the current page,
+  # with :gap markers for the skipped ranges. Keeps mobile pagination compact.
+  def admin_boxers_pagination_items(current_page, total_pages)
+    return (1..total_pages).to_a if total_pages <= 5
+
+    window_start = [ current_page - 1, 1 ].max
+    window_end = [ current_page + 1, total_pages ].min
+
+    items = []
+    items << 1 unless window_start <= 1
+    items << :gap if window_start > 2
+    items.concat((window_start..window_end).to_a)
+    items << :gap if window_end < total_pages - 1
+    items << total_pages unless window_end >= total_pages
+    items
+  end
 end

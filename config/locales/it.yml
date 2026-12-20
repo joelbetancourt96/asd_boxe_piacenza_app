@@ -284,6 +284,7 @@ it:
             weight: "Peso"
             fpi_card: "FPI Card"
             visible: "Visibile"
+            visibility_label: "Visibilità"
             actions: "Azioni"
             edit: "Modifica"
             delete: "Elimina"

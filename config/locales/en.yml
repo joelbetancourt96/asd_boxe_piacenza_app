@@ -313,6 +313,7 @@ en:
             weight: "Weight"
             fpi_card: "FPI Card"
             visible: "Visible"
+            visibility_label: "Visibility"
             actions: "Actions"
             edit: "Edit"
             delete: "Delete"

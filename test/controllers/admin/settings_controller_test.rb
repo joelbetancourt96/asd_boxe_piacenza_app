@@ -61,6 +61,49 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "renders mobile boxer cards alongside the desktop table with unique ids" do
+    sign_in_as users(:two)
+
+    get admin_settings_url
+
+    assert_select "table", count: 1
+    assert_select "[data-mobile-boxers] li", count: 1
+    assert_select "[data-mobile-boxers] li" do
+      assert_select "p", text: /Rossi Mario/
+      assert_select "p", text: "Il Toro"
+      assert_select "dt", text: /Peso \(kg\)/
+      assert_select "dd", text: "75.5"
+      assert_select "dt", text: "FPI Card"
+      assert_select "dd", text: "TESS001"
+      assert_select "input[type=checkbox][id=?][checked]", "boxer_visible_mobile_#{profiles(:one).id}"
+      assert_select "a[href=?]", edit_boxer_path(profiles(:one)), text: "Modifica"
+      assert_select "form[action=?]", admin_boxer_path(profiles(:one)) do
+        assert_select "button", text: "Elimina"
+      end
+    end
+
+    ids = css_select("[id]").map { |node| node["id"] }
+    assert_equal ids.uniq, ids
+  end
+
+  test "limits pagination links to a compact window on many pages" do
+    create_boxer(first_name: "Extra", last_name: "Cognome")
+    profiles(:one).update!(last_name: "Zzz")
+    60.times do |index|
+      create_boxer(first_name: format("Nome%02d", index), last_name: format("Aaa%02d", index))
+    end
+    sign_in_as users(:two)
+
+    get admin_settings_url(page: 4)
+
+    assert_select 'nav[aria-label="Paginazione pugili"] span[aria-hidden="true"]', text: "…"
+    assert_select 'nav[aria-label="Paginazione pugili"] a[href=?]', admin_settings_path(anchor: "pugili"), text: "1"
+    assert_select 'nav[aria-label="Paginazione pugili"] a[href=?]', admin_settings_path(page: 3, anchor: "pugili"), text: "3"
+    assert_select 'nav[aria-label="Paginazione pugili"] span[aria-current="page"]', text: "4"
+    assert_select 'nav[aria-label="Paginazione pugili"] a[href=?]', admin_settings_path(page: 5, anchor: "pugili"), text: "5"
+    assert_select 'nav[aria-label="Paginazione pugili"] a', text: /\A\d+\z/, count: 4
+  end
+
   test "sorts by last name ascending by default with first name as tie breaker" do
     create_boxer(first_name: "Luca", last_name: "Bianchi")
     create_boxer(first_name: "Anna", last_name: "Bianchi")
