@@ -27,7 +27,10 @@ Web app ufficiale della palestra ASD Boxe Piacenza (Palestra Bruno Orsi dal 1968
   - Nota aperta: `config.action_mailer.default_url_options` usa ancora `RENDER_EXTERNAL_HOSTNAME`; aggiornare a `boxepiacenza.it` se le email conterranno link.
   - `Profile` ha `belongs_to :user, optional: true`: i pugili creati da `/boxers/new` non hanno account (`user_id: nil`) e non possono fare login finché non viene collegato un `User`; non assumere `profile.user` presente.
   - `/boxers/new` è admin-only, non permette `profile_type` nei params e forza `atleta_agonista` + `isVisible: true`; `athlete_details.fpi_card_id` è unico (validazione + indice DB). Il form di creazione/modifica condivide `app/views/boxers/_form.html.erb`.
-  - La pagina `/boxers` carica i dati asincroni da `/boxers.json` tramite componente Vue 3; il pulsante "Nuovo pugile" è visibile solo se `isAdmin` (nessuna modifica al contratto JSON).
+  - La pagina `/boxers` carica i dati asincroni da `/boxers.json` tramite componente Vue 3 ed è solo vetrina: creazione, modifica e toggle visibilità dei pugili si raggiungono esclusivamente dalla card Pugili in `/admin/impostazioni` (nessuna modifica al contratto JSON).
+  - Il toggle visibilità è un form inline in `/admin/impostazioni` (`PATCH /admin/impostazioni/pugili/:id/visibilita`) gestito da `Admin::BoxersController#update_visibility`, che opera solo su profili `atleta_agonista`; il redirect torna all'ancora `#pugili`.
+  - Il pulsante “Elimina” della tabella pugili chiama `DELETE /admin/impostazioni/pugili/:id` (`Admin::BoxersController#destroy`) con conferma JS: in un'unica transazione elimina le `Enrollment` del profilo, il `Profile` (con `AthleteDetail` via `dependent: :destroy`) e lo `User` collegato se presente; il `User` non esiste per i pugili creati da `/boxers/new`.
+  - Le funzionalità di gestione vivono sotto `namespace :admin` con `Admin::BaseController`; `admin_user?`/`require_admin!` sono centralizzati in `ApplicationController` (helper per la navbar). Il link "Impostazioni" è visibile solo agli admin ma non sostituisce l'autorizzazione server-side; `/admin` e `/admin/impostazioni` mostrano la dashboard.
 
 ## Flusso SDD e Memoria
 - Leggi `MEMORY.md`, `docs/constitution.md` e la spec attiva (`specs/NNN-*/`) prima di toccare codice.

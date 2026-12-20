@@ -1,0 +1,104 @@
+require "test_helper"
+
+class Admin::BoxersControllerTest < ActionDispatch::IntegrationTest
+  test "redirects anonymous users to login" do
+    patch admin_boxer_visibility_url(profiles(:one)), params: { visible: "0" }
+
+    assert_redirected_to login_url
+    assert profiles(:one).reload.isVisible
+  end
+
+  test "redirects non admin users to login" do
+    sign_in_as users(:one)
+
+    patch admin_boxer_visibility_url(profiles(:one)), params: { visible: "0" }
+
+    assert_redirected_to login_url
+    assert profiles(:one).reload.isVisible
+  end
+
+  test "admin hides and shows a boxer inline" do
+    sign_in_as users(:two)
+
+    patch admin_boxer_visibility_url(profiles(:one)), params: { visible: "0" }
+
+    assert_response :redirect
+    assert_equal admin_settings_url(anchor: "pugili"), response.location
+    assert_not profiles(:one).reload.isVisible
+
+    patch admin_boxer_visibility_url(profiles(:one)), params: { visible: "1" }
+
+    assert_response :redirect
+    assert profiles(:one).reload.isVisible
+  end
+
+  test "admin cannot toggle visibility of non athlete profiles" do
+    sign_in_as users(:two)
+
+    patch admin_boxer_visibility_url(profiles(:two)), params: { visible: "0" }
+
+    assert_response :not_found
+    assert profiles(:two).reload.isVisible
+  end
+
+  test "redirects anonymous users to login on destroy" do
+    assert_no_difference [ "Profile.count", "AthleteDetail.count", "User.count", "Enrollment.count" ] do
+      delete admin_boxer_url(profiles(:one))
+    end
+
+    assert_redirected_to login_url
+  end
+
+  test "redirects non admin users to login on destroy" do
+    sign_in_as users(:one)
+
+    assert_no_difference [ "Profile.count", "AthleteDetail.count", "User.count", "Enrollment.count" ] do
+      delete admin_boxer_url(profiles(:one))
+    end
+
+    assert_redirected_to login_url
+  end
+
+  test "admin destroys boxer with athlete detail, enrollments and user" do
+    boxer = profiles(:one)
+    athlete_detail = athlete_details(:one)
+    user = users(:one)
+    sign_in_as users(:two)
+
+    assert_difference -> { Profile.count } => -1,
+                      -> { AthleteDetail.count } => -1,
+                      -> { Enrollment.count } => -1,
+                      -> { User.count } => -1 do
+      delete admin_boxer_url(boxer)
+    end
+
+    assert_response :redirect
+    assert_equal admin_settings_url(anchor: "pugili"), response.location
+    assert_not Profile.exists?(boxer.id)
+    assert_not AthleteDetail.exists?(athlete_detail.id)
+    assert_not User.exists?(user.id)
+  end
+
+  test "admin destroys boxer without linked user" do
+    boxer = Profile.create!(first_name: "Luca", last_name: "Bianchi", profile_type: :atleta_agonista)
+    sign_in_as users(:two)
+
+    assert_difference -> { Profile.count } => -1, -> { User.count } => 0 do
+      delete admin_boxer_url(boxer)
+    end
+
+    assert_response :redirect
+    assert_not Profile.exists?(boxer.id)
+  end
+
+  test "admin cannot destroy non athlete profiles" do
+    sign_in_as users(:two)
+
+    assert_no_difference [ "Profile.count", "User.count" ] do
+      delete admin_boxer_url(profiles(:two))
+    end
+
+    assert_response :not_found
+    assert Profile.exists?(profiles(:two).id)
+  end
+end

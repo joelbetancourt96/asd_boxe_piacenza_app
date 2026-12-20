@@ -16,6 +16,9 @@
         <a href="/corsi" :class="isCoursesActive ? 'bg-white text-black' : 'bg-transparent text-white hover:bg-red-700'" class="flex items-center px-3 lg:px-4 transition-colors whitespace-nowrap"><%= t('.courses') %></a>
         <a href="/contatti" :class="isContactsActive ? 'bg-white text-black' : 'bg-transparent text-white hover:bg-red-700'" class="flex items-center px-3 lg:px-4 transition-colors whitespace-nowrap"><%= t('.contacts') %></a>
         <a href="/boxers" :class="isBoxersActive ? 'bg-white text-black' : 'bg-transparent text-white hover:bg-red-700'" class="flex items-center px-3 lg:px-4 transition-colors whitespace-nowrap"><%= t('.boxers') %></a>
+        <% if admin_user? %>
+          <a href="<%= admin_settings_path %>" :class="isAdminSettingsActive ? 'bg-white text-black' : 'bg-transparent text-white hover:bg-red-700'" class="flex items-center px-3 lg:px-4 transition-colors whitespace-nowrap"><%= t('.settings') %></a>
+        <% end %>
       </nav>
     </div>
 
@@ -52,6 +55,9 @@
     <a href="/corsi" :class="isCoursesActive ? 'bg-white text-black font-extrabold' : 'text-white font-semibold'" class="block rounded-lg px-3 py-2 text-base uppercase tracking-wider"><%= t('.courses') %></a>
     <a href="/contatti" :class="isContactsActive ? 'bg-white text-black font-extrabold' : 'text-white font-semibold'" class="block rounded-lg px-3 py-2 text-base uppercase tracking-wider"><%= t('.contacts') %></a>
     <a href="/boxers" :class="isBoxersActive ? 'bg-white text-black font-extrabold' : 'text-white font-semibold'" class="block rounded-lg px-3 py-2 text-base uppercase tracking-wider"><%= t('.boxers') %></a>
+    <% if admin_user? %>
+      <a href="<%= admin_settings_path %>" :class="isAdminSettingsActive ? 'bg-white text-black font-extrabold' : 'text-white font-semibold'" class="block rounded-lg px-3 py-2 text-base uppercase tracking-wider"><%= t('.settings') %></a>
+    <% end %>
 
     <% if logged_in? %>
       <div class="pt-3 border-t border-red-500">

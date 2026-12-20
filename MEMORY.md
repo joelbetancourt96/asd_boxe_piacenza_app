@@ -8,7 +8,7 @@ Memoria condivisa tra sessioni (max ~50 righe).
 - Password PostgreSQL ruotata via `ALTER USER` (DBeaver) e sincronizzata in `DATABASE_URL` su Render.
 - Storage immagini su **Cloudflare R2** (`asd-boxe-piacenza-prod`, free tier 10 GB); upload foto pugili verificato in produzione. Blob orfani ripuliti con `ActiveStorage::Blob.unattached.find_each(&:purge)`.
 - Email `/contatti` funzionante via Gmail SMTP 587: mittente `r.joelbetancourt96@gmail.com`, destinatario `info.boxepiacenzacr@gmail.com`, Reply-To email del visitatore.
-- Pagine attive: Home, Chi siamo, Corsi, Contatti, Pugili (`/boxers` + `/boxers.json` con filtro live e `isVisible: true`, creazione `/boxers/new` e modifica riservate ad `admin`), Signup/Login/Logout custom (`has_secure_password`).
+- Pagine attive: Home, Chi siamo, Corsi, Contatti, Pugili (`/boxers` + `/boxers.json` con filtro live e `isVisible: true`, solo vetrina), Impostazioni admin (`/admin/impostazioni`, card Pugili con tabella e toggle visibilità inline), Signup/Login/Logout custom (`has_secure_password`).
 - CI GitHub Actions verde: `bin/brakeman`, `bin/importmap audit`, `bin/rubocop`, `bin/rails test` + `test:system`.
 
 ## Decisioni (e perché)
@@ -18,6 +18,7 @@ Memoria condivisa tra sessioni (max ~50 righe).
 - **Autenticazione custom + Vue 3 mirato:** `has_secure_password` invece di Devise; Vue solo su navbar mobile e filtro pugili.
 - **Cache 24h su `GymInfo.first`:** riduce query ripetute su header e footer.
 - **Pugili creati dall'admin senza account (2026-12-19):** `profiles.user_id` reso nullable (`belongs_to :user, optional: true`); `/boxers/new` crea solo profili `atleta_agonista` visibili (ignora `profile_type` dai params) con `athlete_detail` annidato e contatori a 0. `athlete_details.fpi_card_id` unico anche a livello DB (indice unico + validazione).
+- **Sezione Impostazioni admin (2026-12-20):** namespace `admin` con `Admin::BaseController` e dashboard `/admin/impostazioni` (anche `/admin`); card Pugili a tutta larghezza con tabella (nome/cognome, nickname, peso, FPI Card, toggle `isVisible` inline via `Admin::BoxersController#update_visibility` su `PATCH /admin/impostazioni/pugili/:id/visibilita`, link “Modifica” e pulsante “Elimina” con conferma via `DELETE /admin/impostazioni/pugili/:id` → `Admin::BoxersController#destroy` in transazione: elimina iscrizioni, profilo/`athlete_detail` e `user` collegato se presente). Corsi e Dati palestra restano "Prossimamente".
 
 ## Apprendimenti ed errori da evitare
 - **Nota aperta — blob orfani Active Storage:** sovrascrivendo un allegato, `ActiveStorage::PurgeJob` può lasciare blob orfani finché non si attiva un queue adapter persistente (Solid Queue + `SOLID_QUEUE_IN_PUMA`, già predisposti ma non attivi).

@@ -18,6 +18,15 @@ class BoxersControllerTest < ActionDispatch::IntegrationTest
     assert_empty response.parsed_body["boxers"]
   end
 
+  test "index html does not expose edit links" do
+    sign_in_as users(:two)
+
+    get boxers_url
+
+    assert_response :success
+    assert_not_includes response.body, "edit_path"
+  end
+
   test "new redirects anonymous users to login" do
     get new_boxer_url
 
@@ -115,10 +124,6 @@ class BoxersControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
-
-  def sign_in_as(user)
-    post login_url, params: { email: user.email, password: "password123" }
-  end
 
   def valid_boxer_params
     {

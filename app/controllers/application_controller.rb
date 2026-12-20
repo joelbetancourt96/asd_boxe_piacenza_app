@@ -4,7 +4,7 @@ class ApplicationController < ActionController::Base
 
   before_action :set_gym_info
 
-  helper_method :current_user, :logged_in?, :authenticate_user!
+  helper_method :current_user, :logged_in?, :admin_user?, :authenticate_user!
 
   private
 
@@ -14,6 +14,16 @@ class ApplicationController < ActionController::Base
 
   def logged_in?
     current_user.present?
+  end
+
+  def admin_user?
+    current_user&.profile&.admin? || false
+  end
+
+  def require_admin!
+    return if admin_user?
+
+    redirect_to login_path, alert: "Devi essere amministratore per accedere a questa sezione."
   end
 
   def authenticate_user!

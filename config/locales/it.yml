@@ -133,5 +133,6 @@ it:
       courses: "Corsi"
       contacts: "Contatti"
       boxers: "Pugili"
+      settings: "Impostazioni"
       login_register: "Login / Registrati"
       logo_alt: "ASD Boxe Piacenza Logo"  

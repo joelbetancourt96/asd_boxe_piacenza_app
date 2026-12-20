@@ -26,6 +26,9 @@ document.addEventListener("DOMContentLoaded", () => {
         },
         isBoxersActive() {
           return this.currentPath === "/boxers"
+        },
+        isAdminSettingsActive() {
+          return this.currentPath.startsWith("/admin")
         }
       }
     }).mount(navbarApp)

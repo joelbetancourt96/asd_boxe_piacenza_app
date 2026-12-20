@@ -30,4 +30,11 @@ Rails.application.routes.draw do
   get "cookie-policy", to: "static_pages#cookie_policy", as: :cookie_policy
 
   resources :boxers, only: [ :index, :new, :create, :edit, :update ]
+
+  namespace :admin do
+    root to: "settings#show"
+    get "impostazioni", to: "settings#show", as: :settings
+    patch "impostazioni/pugili/:id/visibilita", to: "boxers#update_visibility", as: :boxer_visibility
+    delete "impostazioni/pugili/:id", to: "boxers#destroy", as: :boxer
+  end
 end

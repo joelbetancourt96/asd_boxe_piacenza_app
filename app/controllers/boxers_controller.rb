@@ -73,16 +73,6 @@ class BoxersController < ApplicationController
     @boxer = Profile.find(params[:id])
   end
 
-  def require_admin!
-    return if admin_user?
-
-    redirect_to login_path, alert: "Devi essere amministratore per modificare i pugili."
-  end
-
-  def admin_user?
-    current_user.present? && current_user.profile.present? && current_user.profile.admin?
-  end
-
   def create_profile_params
     params.require(:profile).permit(
       :first_name,
