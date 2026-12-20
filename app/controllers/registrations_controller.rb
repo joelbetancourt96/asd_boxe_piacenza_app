@@ -9,7 +9,7 @@ class RegistrationsController < ApplicationController
 
     if @user.save
       session[:user_id] = @user.id
-      redirect_to root_path, notice: "Registrazione completata con successo."
+      redirect_to root_path, notice: t("flash.registration_success")
     else
       @user.build_profile if @user.profile.nil?
       render :new, status: :unprocessable_entity

@@ -28,7 +28,7 @@
         <span class="hidden lg:inline-block text-xs font-semibold uppercase tracking-wider text-red-100 truncate max-w-[150px]">
           <%= current_user.email %>
         </span>
-        <%= button_to "Logout", logout_path, method: :delete, form: { class: "hidden sm:inline-block" }, class: "rounded-full border-2 border-white bg-white px-4 py-1.5 text-xs font-bold text-black transition hover:bg-transparent hover:text-white" %>
+        <%= button_to t('.logout'), logout_path, method: :delete, form: { class: "hidden sm:inline-block" }, class: "rounded-full border-2 border-white bg-white px-4 py-1.5 text-xs font-bold text-black transition hover:bg-transparent hover:text-white" %>
       <% end %>
 
       <!-- Mobile Hamburger Button -->
@@ -36,7 +36,7 @@
         type="button" 
         @click="isMobileMenuOpen = !isMobileMenuOpen" 
         class="inline-flex md:hidden p-2 rounded-lg text-white hover:bg-red-700 focus:outline-none"
-        aria-label="Toggle Menu"
+        aria-label="<%= t('.toggle_menu') %>"
       >
         <svg v-if="!isMobileMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -62,7 +62,7 @@
     <% if logged_in? %>
       <div class="pt-3 border-t border-red-500">
         <p class="text-xs text-red-200 mb-2 truncate"><%= current_user.email %></p>
-        <%= button_to "Logout", logout_path, method: :delete, class: "w-full text-center rounded-lg bg-white px-3 py-2 text-sm font-bold text-black" %>
+        <%= button_to t('.logout'), logout_path, method: :delete, class: "w-full text-center rounded-lg bg-white px-3 py-2 text-sm font-bold text-black" %>
       </div>
     <% end %>
   </div>

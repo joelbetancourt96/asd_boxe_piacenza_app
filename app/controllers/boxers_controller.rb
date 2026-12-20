@@ -48,7 +48,7 @@ class BoxersController < ApplicationController
     build_default_athlete_detail if @boxer.athlete_detail.nil?
 
     if @boxer.save
-      redirect_to boxers_path, notice: "Pugile creato con successo."
+      redirect_to boxers_path, notice: t("flash.boxer_created")
     else
       render :new, status: :unprocessable_entity
     end
@@ -60,7 +60,7 @@ class BoxersController < ApplicationController
 
   def update
     if @boxer.update(profile_params)
-      redirect_to boxers_path, notice: "Profilo aggiornato con successo."
+      redirect_to boxers_path, notice: t("flash.boxer_updated")
     else
       @boxer.build_athlete_detail if @boxer.athlete_detail.nil?
       render :edit, status: :unprocessable_entity

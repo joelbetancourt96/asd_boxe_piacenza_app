@@ -1,13 +1,13 @@
-NUOVO MESSAGGIO DI CONTATTO
+<%= t("contact_mailer.text_version.title") %>
 ====================================
 
-Nome e Cognome: <%= @name %> <%= @lastname %>
-Email: <%= @email %>
+<%= t("contact_mailer.full_name") %>: <%= @name %> <%= @lastname %>
+<%= t("contact_mailer.email") %>: <%= @email %>
 
-Messaggio:
+<%= t("contact_mailer.message") %>:
 ---
 <%= @message %>
 ---
 
-Questo è un messaggio automatico da parte del modulo contatti di ASD Boxe Piacenza.
-© <%= Time.current.year %> ASD Boxe Piacenza. Tutti i diritti riservati.
+<%= t("contact_mailer.footer") %>
+<%= t("contact_mailer.copyright", year: Time.current.year) %>

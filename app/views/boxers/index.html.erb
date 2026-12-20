@@ -9,7 +9,7 @@
 <section id="boxers-section" class="bg-slate-50 py-16 text-black">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="mb-8">
-      <h2 class="mb-4 text-4xl font-black tracking-tight text-black">I NOSTRI PUGILI</h2>
+      <h2 class="mb-4 text-4xl font-black tracking-tight text-black"><%= t("boxers.title") %></h2>
       <div class="h-2 sm:h-3 w-68 sm:w-68 bg-gradient-to-r from-red-600 via-red-500 to-transparent"></div>
     </div>
 
@@ -20,6 +20,16 @@
 
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 <script>
+  const boxersI18n = <%= raw({
+    loading: t("boxers.loading"),
+    error: t("boxers.error"),
+    search_placeholder: t("boxers.search_placeholder"),
+    clear_search: t("boxers.clear_search"),
+    no_results: t("boxers.no_results"),
+    no_results_for: t("boxers.no_results_for"),
+    nickname_label: t("boxers.nickname_label")
+  }.to_json) %>;
+
   const { createApp } = window.Vue;
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -31,7 +41,8 @@
             boxers: [],
             searchQuery: "",
             loading: true,
-            error: null
+            error: null,
+            i18n: boxersI18n
           }
         },
         computed: {
@@ -57,6 +68,9 @@
 
               return matchesDirect || matchesAllWords;
             });
+          },
+          noResultsForQuery() {
+            return this.i18n.no_results_for.replace("%{query}", this.searchQuery);
           }
         },
         methods: {
@@ -73,7 +87,7 @@
               this.error = null;
             } catch (error) {
               console.error("Error fetching boxers:", error);
-              this.error = "Errore nel caricamento dei pugili";
+              this.error = this.i18n.error;
             } finally {
               this.loading = false;
             }
@@ -91,17 +105,17 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </span>
-              <input 
-                type="text" 
-                v-model="searchQuery" 
-                placeholder="Cerca pugile per nome o cognome..." 
+              <input
+                type="text"
+                v-model="searchQuery"
+                :placeholder="i18n.search_placeholder"
                 class="w-full rounded-2xl border border-slate-300 bg-white py-3 pl-11 pr-10 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20"
               />
-              <button 
-                v-if="searchQuery" 
-                @click="searchQuery = ''" 
+              <button
+                v-if="searchQuery"
+                @click="searchQuery = ''"
                 class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
-                aria-label="Pulisci ricerca"
+                :aria-label="i18n.clear_search"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
@@ -111,17 +125,17 @@
           </div>
 
           <div v-if="loading" class="text-center py-12">
-            <p class="text-xl text-slate-600">Caricamento pugili...</p>
+            <p class="text-xl text-slate-600">{{ i18n.loading }}</p>
           </div>
-          
+
           <div v-else-if="error" class="text-center py-12">
             <p class="text-xl text-red-600">{{ error }}</p>
           </div>
 
           <!-- No Results message -->
           <div v-else-if="filteredBoxers.length === 0" class="text-center py-16 bg-white rounded-2xl border border-slate-200">
-            <p class="text-lg font-semibold text-slate-700">Nessun pugile trovato</p>
-            <p class="text-sm text-slate-500 mt-1">Nessun risultato corrispondente a "{{ searchQuery }}".</p>
+            <p class="text-lg font-semibold text-slate-700">{{ i18n.no_results }}</p>
+            <p class="text-sm text-slate-500 mt-1">{{ noResultsForQuery }}</p>
           </div>
 
           <div v-else>
@@ -129,8 +143,8 @@
               <div v-for="boxer in filteredBoxers" :key="boxer.id" class="group overflow-hidden rounded-2xl bg-white shadow-sm border border-slate-200 transition hover:shadow-md">
                 <!-- Image Section -->
                 <div class="relative aspect-[3/4] overflow-hidden bg-zinc-900">
-                  <img :src="boxer.image_url" 
-                      :alt="boxer.first_name + ' ' + boxer.last_name" 
+                  <img :src="boxer.image_url"
+                      :alt="boxer.first_name + ' ' + boxer.last_name"
                       loading="lazy"
                       class="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105">
 
@@ -138,10 +152,10 @@
                   <div v-if="boxer.category" class="absolute right-3 top-3 rounded-full bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow">
                     {{ boxer.category }}
                   </div>
-                  
+
                   <!-- Nickname Overlay: Sempre visibile come gradiente leggero su touch, rinforzato su hover -->
                   <div v-if="boxer.nickname" class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-4 py-3 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-red-400">Nickname</p>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-red-400">{{ i18n.nickname_label }}</p>
                     <p class="text-lg font-black italic text-white truncate">{{ boxer.nickname }}</p>
                   </div>
                 </div>
@@ -183,7 +197,7 @@
                     PRO
                   </div>
                 </div>
-              </div>                  
+              </div>
             </div>
           </div>
         `

@@ -15,7 +15,7 @@ Web app ufficiale della palestra ASD Boxe Piacenza (Palestra Bruno Orsi dal 1968
 - Linter & Sicurezza (CI): `bin/rubocop` e `bin/brakeman --no-pager --exit-on-warn`
 
 ## Convenzioni e regole di dominio
-- **Lingua:** Codice, modelli, rotte interne e test in **inglese**; testi UI, messaggi flash, mailer e locale di default (`config/locales/it.yml`) in **italiano**.
+- **Lingua:** Codice, modelli, rotte interne e test in **inglese**; testi UI, messaggi flash, mailer, errori di validazione ed etichette enum in **italiano** (locale di default `config/locales/it.yml`) con traduzione **inglese** in `config/locales/en.yml`. Tutte le stringhe visibili passano da `t()`/`I18n.t` (niente testo hardcoded in viste/controller); i dati DB (nomi/descrizioni corsi, categorie) restano contenuto e non si traducono. `config.i18n.available_locales` include `:es` ma non esiste `es.yml`.
 - **Stile:** Seguire `rubocop-rails-omakase`.
 - **Trappole note nel DB/Codice:**
   - `profiles.isVisible` usa camelCase nel DB: rispettare il nome esatto della colonna.

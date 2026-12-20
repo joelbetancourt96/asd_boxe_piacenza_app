@@ -17,7 +17,7 @@ class Course < ApplicationRecord
     return unless start_time && end_time
 
     if end_time <= start_time
-      errors.add(:end_time, "must be after start time")
+      errors.add(:end_time, :after_start_time)
     end
   end
 end

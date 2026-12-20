@@ -23,13 +23,13 @@ class ApplicationController < ActionController::Base
   def require_admin!
     return if admin_user?
 
-    redirect_to login_path, alert: "Devi essere amministratore per accedere a questa sezione."
+    redirect_to login_path, alert: t("flash.admin_required")
   end
 
   def authenticate_user!
     return if logged_in?
 
-    redirect_to login_path, alert: "Devi effettuare l'accesso per continuare."
+    redirect_to login_path, alert: t("flash.login_required")
   end
 
   def set_gym_info

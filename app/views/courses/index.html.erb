@@ -9,39 +9,38 @@
 <section id="course-list" class="bg-slate-50 py-16 text-black">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="mb-12 ">
-      <h2 class="mb-4 text-4xl font-black tracking-tight text-black">SCEGLI IL CORSO ADATTO ALLE TUE ESIGENZE</h2>
-  
+      <h2 class="mb-4 text-4xl font-black tracking-tight text-black"><%= t("courses.title") %></h2>
+
       <div class="h-2 sm:h-3 w-80 sm:w-194 bg-gradient-to-r from-red-600 via-red-500 to-transparent"></div>
     </div>
 
     <div class="mb-10 grid gap-x-12 gap-y-6 text-lg leading-8 text-slate-900 md:grid-cols-2">
       <div class="space-y-6">
         <p>
-          Che tu voglia scoprire la boxe per rimetterti in forma, migliorare la tua resistenza o trovare un ritmo adatto al tuo stile di vita,
-          qui trovi corsi pensati per ogni livello: agonisti, amatori, giovani e bambini.
+          <%= t("courses.description") %>
         </p>
         <p>
-          Seguiti costantemente dai nostri tecnici federali, lavorerai su coordinazione, fiato, forza e tecnica pugilistica in totale sicurezza.
+          <%= t("courses.paragraph_2") %>
         </p>
       </div>
 
       <div class="space-y-6">
         <p>
-         Ogni lezione è strutturata per permetterti di progredire al tuo ritmo, imparando i fondamentali della "nobile arte" senza alcuna pressione e in un clima di grande rispetto.
+          <%= t("courses.paragraph_3") %>
         </p>
         <p class="font-semibold text-black border-l-4 border-red-600 pl-4 italic">
-          Sul ring non vince solo chi colpisce più forte, ma chi ha la costanza di allenarsi con passione ogni singolo giorno.
+          <%= t("courses.quote") %>
         </p>
       </div>
     </div>
 
     <div class="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
       <% weekday_labels = {
-        monday: "LUN",
-        tuesday: "MAR",
-        wednesday: "MER",
-        thursday: "GIO",
-        friday: "VEN"
+        monday: t("courses.weekdays.monday"),
+        tuesday: t("courses.weekdays.tuesday"),
+        wednesday: t("courses.weekdays.wednesday"),
+        thursday: t("courses.weekdays.thursday"),
+        friday: t("courses.weekdays.friday")
       } %>
 
       <% @courses.each do |course| %>

@@ -1,0 +1,133 @@
+require "test_helper"
+
+class I18nTest < ActionDispatch::IntegrationTest
+  test "public pages render without missing translations in italian and english" do
+    public_paths = [
+      root_url,
+      aboutus_url,
+      courses_url,
+      contactus_url,
+      boxers_url,
+      login_url,
+      signup_url,
+      privacy_policy_url,
+      cookie_policy_url
+    ]
+
+    %i[it en].each do |locale|
+      I18n.with_locale(locale) do
+        public_paths.each do |path|
+          get path
+
+          assert_response :success
+          assert_no_match(/translation missing/i, response.body, "#{locale} #{path}")
+        end
+      end
+    end
+  end
+
+  test "public pages display english copy when locale is english" do
+    I18n.with_locale(:en) do
+      get root_url
+      assert_select "h1", "Boxe Piacenza"
+      assert_select "p", text: /Discover courses dedicated/
+      assert_select "a", text: "Discover courses"
+
+      get aboutus_url
+      assert_select "h2", "ABOUT US"
+      assert_select "p", text: /For over 50 years, Boxe Piacenza/
+
+      get courses_url
+      assert_select "h2", "CHOOSE THE COURSE THAT SUITS YOUR NEEDS"
+      assert_select "span", text: "MON"
+      assert_select "p", text: /Constantly supervised by our federal coaches/
+
+      get contactus_url
+      assert_select "h2", "CONTACT US"
+      assert_select "input[placeholder=?]", "Your first name"
+      assert_select "textarea[placeholder=?]", "Your message..."
+      assert_select "input[type=submit][value=?]", "Send Message"
+
+      get boxers_url
+      assert_select "h2", "OUR BOXERS"
+      assert_includes response.body, "Search boxer by first or last name..."
+      assert_includes response.body, "No boxers found"
+
+      get login_url
+      assert_select "h1", "Welcome back"
+      assert_select "a", text: "Sign up"
+
+      get signup_url
+      assert_select "h2", "Create your account"
+      assert_select "option", text: "Competitive athlete"
+
+      get privacy_policy_url
+      assert_select "h1", "PRIVACY POLICY"
+      assert_select "h2", "1. Data Controller"
+      assert_select "h2", "5. Rights of the Data Subject"
+
+      get cookie_policy_url
+      assert_select "h1", "COOKIE POLICY"
+      assert_select "h2", "2. Cookies Used by This Website"
+    end
+  end
+
+  test "admin pages render without missing translations in italian and english" do
+    sign_in_as users(:two)
+
+    %i[it en].each do |locale|
+      I18n.with_locale(locale) do
+        get admin_settings_url
+        assert_response :success
+        assert_no_match(/translation missing/i, response.body, "#{locale} admin settings")
+
+        get new_boxer_url
+        assert_response :success
+        assert_no_match(/translation missing/i, response.body, "#{locale} new boxer")
+
+        get edit_boxer_url(profiles(:one))
+        assert_response :success
+        assert_no_match(/translation missing/i, response.body, "#{locale} edit boxer")
+      end
+    end
+  end
+
+  test "admin settings displays english copy when locale is english" do
+    sign_in_as users(:two)
+
+    I18n.with_locale(:en) do
+      get admin_settings_url
+
+      assert_select "h1", "Settings"
+      assert_select "h2", "Boxers"
+      assert_select "h2", "Courses"
+      assert_select "h2", "Gym details"
+      assert_select "input[type=submit][value=?]", "Search"
+      assert_select "th", text: /Last name/
+      assert_select "th", text: /Weight \(kg\)/
+      assert_select "button", text: "Delete"
+    end
+  end
+
+  test "flash messages and validation errors are translated in english" do
+    I18n.with_locale(:en) do
+      post login_url, params: { email: "unknown@example.com", password: "password123" }
+      assert_equal "Invalid email or password.", flash[:alert]
+
+      post signup_url, params: {
+        user: {
+          email: "",
+          password: "123",
+          password_confirmation: "456",
+          profile_attributes: { first_name: "", last_name: "", profile_type: "" }
+        }
+      }
+
+      assert_response :unprocessable_entity
+      assert_no_match(/translation missing/i, response.body)
+      assert_includes response.body, "Email can&#39;t be blank."
+      assert_includes response.body, "Password is too short"
+      assert_includes response.body, "Password and confirmation don&#39;t match."
+    end
+  end
+end

@@ -7,15 +7,15 @@ class SessionsController < ApplicationController
 
     if user&.authenticate(params[:password])
       session[:user_id] = user.id
-      redirect_to root_path, notice: "Accesso effettuato con successo."
+      redirect_to root_path, notice: t("flash.login_success")
     else
-      flash.now[:alert] = "Email o password non validi."
+      flash.now[:alert] = t("flash.login_invalid")
       render :new, status: :unauthorized
     end
   end
 
   def destroy
     session.delete(:user_id)
-    redirect_to root_path, notice: "Ti sei disconnesso correttamente."
+    redirect_to root_path, notice: t("flash.logout_success")
   end
 end

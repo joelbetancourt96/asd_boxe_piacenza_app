@@ -43,13 +43,14 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "th a", text: /Cognome/
     assert_select "th a", text: /Nome/
     assert_select "th", text: "Nickname"
-    assert_select "th", text: "Peso"
+    assert_select "th", text: /Peso \(kg\)/
     assert_select "th", text: "FPI Card"
     assert_select "th", text: "Visibile"
     assert_select "tbody tr", count: 1
     assert_equal [ [ "Rossi", "Mario" ] ], table_names
     assert_select "td", text: "Il Toro"
-    assert_select "td", text: /75\.5 kg/
+    assert_select "td", text: "75.5"
+    assert_select "tbody", text: /kg/, count: 0
     assert_select "td", text: "TESS001"
     assert_select "form[action=?]", admin_boxer_visibility_path(profiles(:one)) do
       assert_select "input[type=checkbox][name=visible][checked]"

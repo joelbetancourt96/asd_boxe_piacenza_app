@@ -104,6 +104,29 @@ class BoxersControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "admin create with blank athlete detail shows translated errors" do
+    sign_in_as users(:two)
+
+    assert_no_difference [ "Profile.count", "AthleteDetail.count" ] do
+      post boxers_url, params: {
+        profile: {
+          first_name: "Luca",
+          last_name: "Bianchi",
+          athlete_detail_attributes: {
+            fpi_card_id: "",
+            category: "",
+            weight: ""
+          }
+        }
+      }
+    end
+
+    assert_response :unprocessable_entity
+    assert_includes response.body, "FPI Card ID non può essere vuoto"
+    assert_includes response.body, "Peso deve essere un numero"
+    assert_includes response.body, "Categoria non può essere vuoto"
+  end
+
   test "non admin cannot create boxers" do
     sign_in_as users(:one)
 

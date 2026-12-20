@@ -1,10 +1,10 @@
 <div class="min-h-[70vh] bg-slate-950 px-4 py-12 text-white sm:px-6 lg:px-8">
   <div class="mx-auto max-w-6xl">
     <div class="mb-10">
-      <p class="text-sm font-semibold uppercase tracking-[0.3em] text-red-400">Area amministratore</p>
-      <h1 class="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl">Impostazioni</h1>
+      <p class="text-sm font-semibold uppercase tracking-[0.3em] text-red-400"><%= t(".eyebrow") %></p>
+      <h1 class="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl"><%= t(".title") %></h1>
       <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
-        Gestisci i contenuti del sito. Le nuove funzionalità verranno aggiunte progressivamente in questa sezione.
+        <%= t(".description") %>
       </p>
     </div>
 
@@ -16,14 +16,14 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.25a7.5 7.5 0 0 1 15 0" />
             </svg>
           </span>
-          <h2 class="text-xl font-black text-white">Pugili</h2>
+          <h2 class="text-xl font-black text-white"><%= t(".boxers.title") %></h2>
         </div>
         <p class="mb-6 text-sm leading-6 text-slate-400">
-          Crea nuovi profili, modifica le schede e gestisci la visibilità dei pugili nella pagina pubblica.
+          <%= t(".boxers.description") %>
         </p>
         <div class="flex flex-col gap-3 sm:flex-row">
-          <%= link_to "Vai ai pugili", boxers_path, class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
-          <%= link_to "Nuovo pugile", new_boxer_path, class: "inline-flex min-h-[44px] items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-500" %>
+          <%= link_to t(".boxers.view_all"), boxers_path, class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
+          <%= link_to t(".boxers.new"), new_boxer_path, class: "inline-flex min-h-[44px] items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-500" %>
         </div>
 
         <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -38,14 +38,14 @@
                 </svg>
               </span>
               <%= search_field_tag :q, @search_query,
-                                   placeholder: "Cerca per nome o cognome...",
-                                   "aria-label": "Cerca pugile per nome o cognome",
+                                   placeholder: t(".boxers.search_placeholder"),
+                                   "aria-label": t(".boxers.search_aria"),
                                    class: "w-full rounded-xl border border-slate-700 bg-slate-950 py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-500 transition focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20" %>
             </div>
-            <%= submit_tag "Cerca", name: nil, class: "inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-500 sm:w-auto" %>
+            <%= submit_tag t(".boxers.search_submit"), name: nil, class: "inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-500 sm:w-auto" %>
           <% end %>
           <% if @search_query.present? %>
-            <%= link_to "Azzera ricerca", admin_settings_list_path(q: nil), class: "inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
+            <%= link_to t(".boxers.reset_search"), admin_settings_list_path(q: nil), class: "inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
           <% end %>
         </div>
 
@@ -56,12 +56,12 @@
 
           <div class="mt-4 overflow-x-auto">
             <table class="w-full min-w-[720px] border-collapse text-left text-sm">
-              <caption class="sr-only">Elenco dei pugili con visibilità e azioni</caption>
+              <caption class="sr-only"><%= t(".boxers.table.caption") %></caption>
               <thead>
                 <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-500">
                   <th scope="col" aria-sort="<%= @sort_column == 'last_name' ? (@sort_direction == 'asc' ? 'ascending' : 'descending') : 'none' %>" class="px-2 py-3 font-bold">
                     <%= link_to admin_settings_sort_path("last_name"), class: "inline-flex items-center gap-1 uppercase tracking-wider transition hover:text-white" do %>
-                      Cognome
+                      <%= t(".boxers.table.last_name") %>
                       <% if @sort_column == "last_name" %>
                         <span aria-hidden="true"><%= @sort_direction == "asc" ? "▲" : "▼" %></span>
                       <% end %>
@@ -69,17 +69,17 @@
                   </th>
                   <th scope="col" aria-sort="<%= @sort_column == 'first_name' ? (@sort_direction == 'asc' ? 'ascending' : 'descending') : 'none' %>" class="px-2 py-3 font-bold">
                     <%= link_to admin_settings_sort_path("first_name"), class: "inline-flex items-center gap-1 uppercase tracking-wider transition hover:text-white" do %>
-                      Nome
+                      <%= t(".boxers.table.first_name") %>
                       <% if @sort_column == "first_name" %>
                         <span aria-hidden="true"><%= @sort_direction == "asc" ? "▲" : "▼" %></span>
                       <% end %>
                     <% end %>
                   </th>
-                  <th scope="col" class="px-2 py-3 font-bold">Nickname</th>
-                  <th scope="col" class="px-2 py-3 font-bold">Peso</th>
-                  <th scope="col" class="px-2 py-3 font-bold">FPI Card</th>
-                  <th scope="col" class="px-2 py-3 font-bold">Visibile</th>
-                  <th scope="col" class="px-2 py-3 text-right font-bold">Azioni</th>
+                  <th scope="col" class="px-2 py-3 font-bold"><%= t(".boxers.table.nickname") %></th>
+                  <th scope="col" class="px-2 py-3 font-bold"><%= t(".boxers.table.weight") %> <span class="normal-case">(kg)</span></th>
+                  <th scope="col" class="px-2 py-3 font-bold"><%= t(".boxers.table.fpi_card") %></th>
+                  <th scope="col" class="px-2 py-3 font-bold"><%= t(".boxers.table.visible") %></th>
+                  <th scope="col" class="px-2 py-3 text-right font-bold"><%= t(".boxers.table.actions") %></th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-800">
@@ -90,7 +90,7 @@
                     <td class="px-2 py-3 text-slate-300"><%= boxer.athlete_detail&.nickname.presence || "—" %></td>
                     <td class="px-2 py-3 text-slate-300">
                       <% weight = boxer.athlete_detail&.weight %>
-                      <%= weight.present? ? "#{number_with_precision(weight, precision: 1, strip_insignificant_zeros: true)} kg" : "—" %>
+                      <%= weight.present? ? number_with_precision(weight, precision: 1, strip_insignificant_zeros: true) : "—" %>
                     </td>
                     <td class="px-2 py-3 text-slate-300"><%= boxer.athlete_detail&.fpi_card_id.presence || "—" %></td>
                     <td class="px-2 py-3">
@@ -100,22 +100,21 @@
                                           id: "boxer_visible_#{boxer.id}",
                                           class: "peer sr-only",
                                           onchange: "this.form.requestSubmit()",
-                                          "aria-label": "Rendi #{boxer.isVisible ? 'nascosto' : 'visibile'} #{boxer.first_name} #{boxer.last_name}" %>
+                                          "aria-label": t(".boxers.table.visibility_aria",
+                                                          action: boxer.isVisible ? t(".boxers.table.hide_action") : t(".boxers.table.show_action"),
+                                                          name: "#{boxer.first_name} #{boxer.last_name}") %>
                         <label for="boxer_visible_<%= boxer.id %>" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-slate-700 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-emerald-500 peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald-400">
-                          <span class="sr-only"><%= boxer.isVisible ? "Visibile" : "Nascosto" %></span>
+                          <span class="sr-only"><%= boxer.isVisible ? t(".boxers.table.visible_state") : t(".boxers.table.hidden_state") %></span>
                         </label>
-                        <span class="text-xs font-semibold uppercase tracking-wider <%= boxer.isVisible ? 'text-emerald-300' : 'text-slate-500' %>">
-                          <%= boxer.isVisible ? "Visibile" : "Nascosto" %>
-                        </span>
                       <% end %>
                     </td>
                     <td class="px-2 py-3">
                       <div class="flex items-center justify-end gap-2">
-                        <%= link_to "Modifica", edit_boxer_path(boxer), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
-                        <%= button_to "Elimina", admin_boxer_path(boxer, admin_boxers_state(page: @page)),
+                        <%= link_to t(".boxers.table.edit"), edit_boxer_path(boxer), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
+                        <%= button_to t(".boxers.table.delete"), admin_boxer_path(boxer, admin_boxers_state(page: @page)),
                                       method: :delete,
                                       class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-red-900/60 px-4 py-2 text-xs font-semibold text-red-300 transition hover:border-red-500 hover:bg-red-600 hover:text-white",
-                                      form: { class: "inline", onsubmit: "return confirm('Eliminare definitivamente il pugile? Verranno rimossi profilo, dati agonistici e account collegato.')" } %>
+                                      form: { class: "inline", onsubmit: "return confirm('#{escape_javascript(t(".boxers.table.delete_confirm"))}')" } %>
                       </div>
                     </td>
                   </tr>
@@ -126,41 +125,40 @@
 
           <div class="mt-6 flex flex-col gap-4 border-t border-slate-800 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p class="text-sm text-slate-400">
-              Mostrati <span class="font-semibold text-white"><%= first_index %>–<%= last_index %></span>
-              di <span class="font-semibold text-white"><%= @total_count %></span> <%= @total_count == 1 ? "pugile" : "pugili" %>
+              <%= t(".boxers.showing_html", from: first_index, to: last_index, count: @total_count) %>
             </p>
 
             <% if @total_pages > 1 %>
-              <nav aria-label="Paginazione pugili" class="flex flex-wrap items-center gap-2">
+              <nav aria-label="<%= t(".boxers.pagination.label") %>" class="flex flex-wrap items-center gap-2">
                 <% if @page > 1 %>
-                  <%= link_to "Precedente", admin_settings_list_path(page: @page - 1), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
+                  <%= link_to t(".boxers.pagination.previous"), admin_settings_list_path(page: @page - 1), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
                 <% else %>
-                  <span aria-disabled="true" class="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center rounded-xl border border-slate-800 px-4 py-2 text-xs font-semibold text-slate-600">Precedente</span>
+                  <span aria-disabled="true" class="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center rounded-xl border border-slate-800 px-4 py-2 text-xs font-semibold text-slate-600"><%= t(".boxers.pagination.previous") %></span>
                 <% end %>
 
                 <% (1..@total_pages).each do |page_number| %>
                   <% if page_number == @page %>
                     <span aria-current="page" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-white px-3 py-2 text-sm font-black text-black"><%= page_number %></span>
                   <% else %>
-                    <%= link_to page_number, admin_settings_list_path(page: page_number), "aria-label": "Pagina #{page_number}", class: "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-700 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
+                    <%= link_to page_number, admin_settings_list_path(page: page_number), "aria-label": t(".boxers.pagination.page", number: page_number), class: "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-700 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
                   <% end %>
                 <% end %>
 
                 <% if @page < @total_pages %>
-                  <%= link_to "Successiva", admin_settings_list_path(page: @page + 1), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
+                  <%= link_to t(".boxers.pagination.next"), admin_settings_list_path(page: @page + 1), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
                 <% else %>
-                  <span aria-disabled="true" class="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center rounded-xl border border-slate-800 px-4 py-2 text-xs font-semibold text-slate-600">Successiva</span>
+                  <span aria-disabled="true" class="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center rounded-xl border border-slate-800 px-4 py-2 text-xs font-semibold text-slate-600"><%= t(".boxers.pagination.next") %></span>
                 <% end %>
               </nav>
             <% end %>
           </div>
         <% elsif @search_query.present? %>
           <p class="mt-6 rounded-2xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-400">
-            Nessun pugile trovato per “<%= @search_query %>”.
+            <%= t(".boxers.empty_search", query: @search_query) %>
           </p>
         <% else %>
           <p class="mt-6 rounded-2xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-400">
-            Nessun pugile presente. Creane uno nuovo per iniziare.
+            <%= t(".boxers.empty") %>
           </p>
         <% end %>
       </article>
@@ -173,15 +171,15 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3.75 8.25h16.5M4.5 5.25h15a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75h-15a.75.75 0 0 1-.75-.75V6a.75.75 0 0 1 .75-.75Z" />
               </svg>
             </span>
-            <h2 class="text-xl font-black text-white">Corsi</h2>
+            <h2 class="text-xl font-black text-white"><%= t(".courses.title") %></h2>
           </div>
-          <span class="rounded-full bg-slate-800 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Prossimamente</span>
+          <span class="rounded-full bg-slate-800 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400"><%= t(".courses.coming_soon") %></span>
         </div>
         <p class="mb-6 flex-1 text-sm leading-6 text-slate-400">
-          Crea e modifica i corsi della palestra, gli orari e i giorni di allenamento.
+          <%= t(".courses.description") %>
         </p>
         <span class="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center rounded-xl border border-slate-800 px-5 py-3 text-sm font-semibold text-slate-500" aria-disabled="true">
-          In arrivo
+          <%= t(".courses.coming_soon_button") %>
         </span>
       </article>
 
@@ -193,15 +191,15 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5M4.5 21V6.75A.75.75 0 0 1 5.25 6h13.5a.75.75 0 0 1 .75.75V21M9 9.75h6M9 13.5h6M9 17.25h6" />
               </svg>
             </span>
-            <h2 class="text-xl font-black text-white">Dati palestra</h2>
+            <h2 class="text-xl font-black text-white"><%= t(".gym_info.title") %></h2>
           </div>
-          <span class="rounded-full bg-slate-800 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Prossimamente</span>
+          <span class="rounded-full bg-slate-800 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400"><%= t(".gym_info.coming_soon") %></span>
         </div>
         <p class="mb-6 flex-1 text-sm leading-6 text-slate-400">
-          Modifica indirizzo, contatti e informazioni fiscali mostrati nelle pagine pubbliche.
+          <%= t(".gym_info.description") %>
         </p>
         <span class="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center rounded-xl border border-slate-800 px-5 py-3 text-sm font-semibold text-slate-500" aria-disabled="true">
-          In arrivo
+          <%= t(".gym_info.coming_soon_button") %>
         </span>
       </article>
     </div>

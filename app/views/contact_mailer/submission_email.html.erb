@@ -71,25 +71,25 @@
   <body>
     <div class="container">
       <div class="header">
-        <h1>Nuovo Messaggio di Contatto</h1>
-        <p>Da ASD Boxe Piacenza</p>
+        <h1><%= t("contact_mailer.new_message") %></h1>
+        <p><%= t("contact_mailer.from") %></p>
       </div>
 
       <div class="content">
         <div class="field">
-          <div class="label">Nome e Cognome</div>
+          <div class="label"><%= t("contact_mailer.full_name") %></div>
           <div class="value"><%= @name %> <%= @lastname %></div>
         </div>
 
         <div class="field">
-          <div class="label">Email</div>
+          <div class="label"><%= t("contact_mailer.email") %></div>
           <div class="value">
             <a href="mailto:<%= @email %>"><%= @email %></a>
           </div>
         </div>
 
         <div class="field">
-          <div class="label">Messaggio</div>
+          <div class="label"><%= t("contact_mailer.message") %></div>
           <div class="message-body">
             <%= simple_format(@message) %>
           </div>
@@ -97,8 +97,8 @@
       </div>
 
       <div class="footer">
-        <p>Questo è un messaggio automatico da parte del modulo contatti di ASD Boxe Piacenza.</p>
-        <p>© <%= Time.current.year %> ASD Boxe Piacenza. Tutti i diritti riservati.</p>
+        <p><%= t("contact_mailer.footer") %></p>
+        <p><%= t("contact_mailer.copyright", year: Time.current.year) %></p>
       </div>
     </div>
   </body>

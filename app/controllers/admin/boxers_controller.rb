@@ -5,11 +5,12 @@ class Admin::BoxersController < Admin::BaseController
     visible = params[:visible].to_s == "1"
 
     if @boxer.update(isVisible: visible)
+      status = t("flash.boxer_visibility.#{visible ? 'visible' : 'hidden'}")
       redirect_to settings_redirect_path,
-                  notice: "#{@boxer.first_name} #{@boxer.last_name} è ora #{visible ? 'visibile' : 'nascosto'} nella pagina Pugili."
+                  notice: t("flash.boxer_visibility_updated", name: "#{@boxer.first_name} #{@boxer.last_name}", status: status)
     else
       redirect_to settings_redirect_path,
-                  alert: "Impossibile aggiornare la visibilità del pugile."
+                  alert: t("flash.boxer_visibility_error")
     end
   end
 
@@ -24,10 +25,10 @@ class Admin::BoxersController < Admin::BaseController
     end
 
     redirect_to settings_redirect_path,
-                notice: "#{boxer_name} è stato eliminato definitivamente."
+                notice: t("flash.boxer_destroyed", name: boxer_name)
   rescue ActiveRecord::RecordNotDestroyed, ActiveRecord::InvalidForeignKey
     redirect_to settings_redirect_path,
-                alert: "Impossibile eliminare il pugile."
+                alert: t("flash.boxer_destroy_error")
   end
 
   private

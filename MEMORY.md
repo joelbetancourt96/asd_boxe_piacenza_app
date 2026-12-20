@@ -9,6 +9,7 @@ Memoria condivisa tra sessioni (max ~50 righe).
 - Storage immagini su **Cloudflare R2** (`asd-boxe-piacenza-prod`, free tier 10 GB); upload foto pugili verificato in produzione. Blob orfani ripuliti con `ActiveStorage::Blob.unattached.find_each(&:purge)`.
 - Email `/contatti` funzionante via Gmail SMTP 587: mittente `r.joelbetancourt96@gmail.com`, destinatario `info.boxepiacenzacr@gmail.com`, Reply-To email del visitatore.
 - Pagine attive: Home, Chi siamo, Corsi, Contatti, Pugili (`/boxers` + `/boxers.json` con filtro live e `isVisible: true`, solo vetrina), Impostazioni admin (`/admin/impostazioni`, card Pugili con tabella e toggle visibilità inline), Signup/Login/Logout custom (`has_secure_password`).
+- i18n completo it/en (2026-12-20): tutte le viste pubbliche e admin (`/admin/impostazioni`, form pugili, auth, privacy/cookie), mailer, flash e errori di validazione usano `t()`/`I18n.t`; etichette enum `profile_type` tradotte; `test/integration/i18n_test.rb` verifica l'assenza di `translation missing` in italiano e inglese.
 - CI GitHub Actions verde: `bin/brakeman`, `bin/importmap audit`, `bin/rubocop`, `bin/rails test` + `test:system`.
 
 ## Decisioni (e perché)

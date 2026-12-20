@@ -10,7 +10,7 @@ class ContactMailer < ApplicationMailer
     mail(
       to: "info.boxepiacenzacr@gmail.com",
       reply_to: @email,
-      subject: "Nuovo messaggio di contatto da #{@name} #{@lastname}"
+      subject: I18n.t("contact_mailer.subject", name: @name, lastname: @lastname)
     )
   end
 end
