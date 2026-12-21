@@ -55,7 +55,7 @@
           <% last_index = [ @page * per_page, @total_count ].min %>
 
           <div class="mt-4 hidden min-w-0 overflow-x-auto md:block">
-            <table class="w-full min-w-[720px] border-collapse text-left text-sm">
+            <table class="w-full min-w-[800px] border-collapse text-left text-sm">
               <caption class="sr-only"><%= t(".boxers.table.caption") %></caption>
               <thead>
                 <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-500">
@@ -79,6 +79,7 @@
                   <th scope="col" class="px-2 py-3 font-bold"><%= t(".boxers.table.weight") %> <span class="normal-case">(kg)</span></th>
                   <th scope="col" class="px-2 py-3 font-bold"><%= t(".boxers.table.fpi_card") %></th>
                   <th scope="col" class="px-2 py-3 font-bold"><%= t(".boxers.table.visible") %></th>
+                  <th scope="col" class="px-2 py-3 font-bold"><%= t(".boxers.table.record") %></th>
                   <th scope="col" class="px-2 py-3 text-right font-bold"><%= t(".boxers.table.actions") %></th>
                 </tr>
               </thead>
@@ -105,6 +106,19 @@
                                                           name: "#{boxer.first_name} #{boxer.last_name}") %>
                         <label for="boxer_visible_<%= boxer.id %>" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-slate-700 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-emerald-500 peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald-400">
                           <span class="sr-only"><%= boxer.isVisible ? t(".boxers.table.visible_state") : t(".boxers.table.hidden_state") %></span>
+                        </label>
+                      <% end %>
+                    </td>
+                    <td class="px-2 py-3">
+                      <%= form_with url: admin_boxer_record_visibility_path(boxer, admin_boxers_state(page: @page)), method: :patch, class: "flex items-center gap-2" do %>
+                        <%= hidden_field_tag :show_record, "0", id: nil %>
+                        <%= check_box_tag :show_record, "1", boxer.show_record,
+                                          id: "boxer_show_record_#{boxer.id}",
+                                          class: "peer sr-only",
+                                          onchange: "this.form.requestSubmit()",
+                                          "aria-label": boxer.show_record ? t(".boxers.table.record_hide_aria", name: "#{boxer.first_name} #{boxer.last_name}") : t(".boxers.table.record_show_aria", name: "#{boxer.first_name} #{boxer.last_name}") %>
+                        <label for="boxer_show_record_<%= boxer.id %>" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-slate-700 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-emerald-500 peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald-400">
+                          <span class="sr-only"><%= boxer.show_record ? t(".boxers.table.record_visible_state") : t(".boxers.table.record_hidden_state") %></span>
                         </label>
                       <% end %>
                     </td>

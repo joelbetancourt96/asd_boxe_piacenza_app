@@ -35,6 +35,7 @@ Rails.application.routes.draw do
     root to: "settings#show"
     get "impostazioni", to: "settings#show", as: :settings
     patch "impostazioni/pugili/:id/visibilita", to: "boxers#update_visibility", as: :boxer_visibility
+    patch "impostazioni/pugili/:id/record-visibilita", to: "boxers#update_record_visibility", as: :boxer_record_visibility
     delete "impostazioni/pugili/:id", to: "boxers#destroy", as: :boxer
   end
 end

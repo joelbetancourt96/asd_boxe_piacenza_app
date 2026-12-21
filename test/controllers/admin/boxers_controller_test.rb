@@ -52,6 +52,61 @@ class Admin::BoxersControllerTest < ActionDispatch::IntegrationTest
     assert_not profiles(:one).reload.isVisible
   end
 
+  test "redirects anonymous users to login on record visibility toggle" do
+    patch admin_boxer_record_visibility_url(profiles(:one)), params: { show_record: "1" }
+
+    assert_redirected_to login_url
+    assert_not profiles(:one).reload.show_record
+  end
+
+  test "redirects non admin users to login on record visibility toggle" do
+    sign_in_as users(:one)
+
+    patch admin_boxer_record_visibility_url(profiles(:one)), params: { show_record: "1" }
+
+    assert_redirected_to login_url
+    assert_not profiles(:one).reload.show_record
+  end
+
+  test "admin shows and hides the boxer record inline without changing visibility" do
+    sign_in_as users(:two)
+
+    patch admin_boxer_record_visibility_url(profiles(:one)), params: { show_record: "1" }
+
+    assert_response :redirect
+    assert_equal admin_settings_url(anchor: "pugili"), response.location
+    profiles(:one).reload
+    assert profiles(:one).show_record
+    assert profiles(:one).isVisible
+
+    patch admin_boxer_record_visibility_url(profiles(:one)), params: { show_record: "0" }
+
+    assert_response :redirect
+    profiles(:one).reload
+    assert_not profiles(:one).show_record
+    assert profiles(:one).isVisible
+  end
+
+  test "admin cannot toggle record visibility of non athlete profiles" do
+    sign_in_as users(:two)
+
+    patch admin_boxer_record_visibility_url(profiles(:two)), params: { show_record: "0" }
+
+    assert_response :not_found
+    assert profiles(:two).reload.show_record
+  end
+
+  test "admin record toggle preserves list state in redirect" do
+    sign_in_as users(:two)
+
+    patch admin_boxer_record_visibility_url(profiles(:one), q: "rossi", sort: "first_name", direction: "desc", page: "2"),
+          params: { show_record: "1" }
+
+    assert_response :redirect
+    assert_equal admin_settings_url(q: "rossi", sort: "first_name", direction: "desc", page: 2, anchor: "pugili"), response.location
+    assert profiles(:one).reload.show_record
+  end
+
   test "redirects anonymous users to login on destroy" do
     assert_no_difference [ "Profile.count", "AthleteDetail.count", "User.count", "Enrollment.count" ] do
       delete admin_boxer_url(profiles(:one))

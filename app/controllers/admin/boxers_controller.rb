@@ -14,6 +14,19 @@ class Admin::BoxersController < Admin::BaseController
     end
   end
 
+  def update_record_visibility
+    show_record = params[:show_record].to_s == "1"
+
+    if @boxer.update(show_record: show_record)
+      status = t("flash.boxer_record_visibility.#{show_record ? 'shown' : 'hidden'}")
+      redirect_to settings_redirect_path,
+                  notice: t("flash.boxer_record_visibility_updated", name: "#{@boxer.first_name} #{@boxer.last_name}", status: status)
+    else
+      redirect_to settings_redirect_path,
+                  alert: t("flash.boxer_record_visibility_error")
+    end
+  end
+
   def destroy
     boxer_name = "#{@boxer.first_name} #{@boxer.last_name}"
     user = @boxer.user

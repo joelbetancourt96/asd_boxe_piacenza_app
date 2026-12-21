@@ -46,6 +46,7 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "th", text: /Peso \(kg\)/
     assert_select "th", text: "FPI Card"
     assert_select "th", text: "Visibile"
+    assert_select "th", text: "Record"
     assert_select "tbody tr", count: 1
     assert_equal [ [ "Rossi", "Mario" ] ], table_names
     assert_select "td", text: "Il Toro"
@@ -54,6 +55,10 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "TESS001"
     assert_select "form[action=?]", admin_boxer_visibility_path(profiles(:one)) do
       assert_select "input[type=checkbox][name=visible][checked]"
+    end
+    assert_select "form[action=?]", admin_boxer_record_visibility_path(profiles(:one)) do
+      assert_select "input[type=checkbox][name=show_record]"
+      assert_select "input[type=checkbox][name=show_record][checked]", count: 0
     end
     assert_select "form[action=?]", admin_boxer_path(profiles(:one)) do
       assert_select "input[name=_method][value=delete]"
@@ -76,6 +81,7 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
       assert_select "dt", text: "FPI Card"
       assert_select "dd", text: "TESS001"
       assert_select "input[type=checkbox][id=?][checked]", "boxer_visible_mobile_#{profiles(:one).id}"
+      assert_select "input[type=checkbox][id=?]", "boxer_show_record_mobile_#{profiles(:one).id}"
       assert_select "a[href=?]", edit_boxer_path(profiles(:one)), text: "Modifica"
       assert_select "form[action=?]", admin_boxer_path(profiles(:one)) do
         assert_select "button", text: "Elimina"

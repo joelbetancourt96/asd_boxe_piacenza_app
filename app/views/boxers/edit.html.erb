@@ -5,6 +5,6 @@
       <h1 class="mt-3 text-3xl font-black text-white"><%= @boxer.first_name %> <%= @boxer.last_name %></h1>
     </div>
 
-    <%= render "form", boxer: @boxer, url: boxer_path(@boxer), method: :patch, submit_label: t("boxers.edit.submit"), show_profile_type: true %>
+    <%= render "form", boxer: @boxer, url: boxer_path(@boxer), method: :patch, submit_label: t("boxers.edit.submit") %>
   </div>
 </div>

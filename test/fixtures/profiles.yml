@@ -10,6 +10,7 @@ one:
   profile_type: 2
   user: one
   isVisible: true
+  show_record: false
 
 two:
   first_name: Admin
@@ -17,3 +18,4 @@ two:
   profile_type: 0
   user: two
   isVisible: true
+  show_record: true

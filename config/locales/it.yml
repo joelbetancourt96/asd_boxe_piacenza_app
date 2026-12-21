@@ -173,7 +173,9 @@ it:
       upload_photo: "Carica nuova foto"
       first_name: "Nome"
       last_name: "Cognome"
-      profile_type: "Tipo profilo"
+      visibility_title: "Visibilità"
+      visible_field: "Visibile nella pagina pubblica"
+      show_record_field: "Mostra record (V/P/S)"
       fpi_card_id: "FPI Card ID"
       category: "Categoria"
       wins: "Vittorie"
@@ -278,7 +280,7 @@ it:
           search_submit: "Cerca"
           reset_search: "Azzera ricerca"
           table:
-            caption: "Elenco dei pugili con visibilità e azioni"
+            caption: "Elenco dei pugili con visibilità, record e azioni"
             last_name: "Cognome"
             first_name: "Nome"
             nickname: "Nickname"
@@ -295,6 +297,11 @@ it:
             visibility_aria: "Rendi %{action} %{name}"
             hide_action: "nascosto"
             show_action: "visibile"
+            record: "Record"
+            record_visible_state: "Mostrato"
+            record_hidden_state: "Nascosto"
+            record_show_aria: "Mostra il record di %{name}"
+            record_hide_aria: "Nascondi il record di %{name}"
           showing_html:
             one: 'Mostrati <span class="font-semibold text-white">%{from}–%{to}</span> di <span class="font-semibold text-white">%{count}</span> pugile'
             other: 'Mostrati <span class="font-semibold text-white">%{from}–%{to}</span> di <span class="font-semibold text-white">%{count}</span> pugili'
@@ -388,6 +395,11 @@ it:
     boxer_destroy_error: "Impossibile eliminare il pugile."
     boxer_visibility:
       visible: "visibile"
+      hidden: "nascosto"
+    boxer_record_visibility_updated: "Il record di %{name} è ora %{status} nella pagina Pugili."
+    boxer_record_visibility_error: "Impossibile aggiornare la visibilità del record del pugile."
+    boxer_record_visibility:
+      shown: "mostrato"
       hidden: "nascosto"
     login_success: "Accesso effettuato con successo."
     login_invalid: "Email o password non validi."

@@ -202,7 +202,9 @@ en:
       upload_photo: "Upload new photo"
       first_name: "First name"
       last_name: "Last name"
-      profile_type: "Profile type"
+      visibility_title: "Visibility"
+      visible_field: "Visible on the public page"
+      show_record_field: "Show record (W/D/L)"
       fpi_card_id: "FPI Card ID"
       category: "Category"
       wins: "Wins"
@@ -307,7 +309,7 @@ en:
           search_submit: "Search"
           reset_search: "Clear search"
           table:
-            caption: "List of boxers with visibility and actions"
+            caption: "List of boxers with visibility, record and actions"
             last_name: "Last name"
             first_name: "First name"
             nickname: "Nickname"
@@ -324,6 +326,11 @@ en:
             visibility_aria: "Make %{name} %{action}"
             hide_action: "hidden"
             show_action: "visible"
+            record: "Record"
+            record_visible_state: "Shown"
+            record_hidden_state: "Hidden"
+            record_show_aria: "Show %{name}'s record"
+            record_hide_aria: "Hide %{name}'s record"
           showing_html:
             one: 'Showing <span class="font-semibold text-white">%{from}–%{to}</span> of <span class="font-semibold text-white">%{count}</span> boxer'
             other: 'Showing <span class="font-semibold text-white">%{from}–%{to}</span> of <span class="font-semibold text-white">%{count}</span> boxers'
@@ -417,6 +424,11 @@ en:
     boxer_destroy_error: "Unable to delete the boxer."
     boxer_visibility:
       visible: "visible"
+      hidden: "hidden"
+    boxer_record_visibility_updated: "%{name}'s record is now %{status} on the Boxers page."
+    boxer_record_visibility_error: "Unable to update the boxer's record visibility."
+    boxer_record_visibility:
+      shown: "shown"
       hidden: "hidden"
     login_success: "Signed in successfully."
     login_invalid: "Invalid email or password."

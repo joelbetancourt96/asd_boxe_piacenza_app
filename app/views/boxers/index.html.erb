@@ -166,8 +166,8 @@
                   <h3 class="text-lg font-black uppercase text-white truncate">{{ boxer.last_name }}</h3>
                 </div>
 
-                <!-- Record Grid (V, P, S) con testo bianco puro per contrasto elevato -->
-                <div class="grid grid-cols-3 gap-1 bg-white p-2 border-b border-slate-100">
+                <!-- Record Grid (V, P, S): visibile solo se il profilo ha show_record attivo -->
+                <div v-if="boxer.show_record" class="grid grid-cols-3 gap-1 bg-white p-2 border-b border-slate-100">
                   <div class="rounded-lg bg-[#ee1D23] py-1.5 text-center">
                     <p class="text-[10px] font-bold uppercase text-white/90">V</p>
                     <p class="text-lg font-black text-white">{{ boxer.wins }}</p>

@@ -23,6 +23,7 @@ class BoxersController < ApplicationController
             category: athlete_detail&.category.presence,
             weight: athlete_detail&.weight || 0,
             is_pro: athlete_detail&.is_pro,
+            show_record: profile.show_record,
             nickname: athlete_detail&.nickname,
             image_url: profile_image_url(profile),
             edit_path: edit_boxer_path(profile)
@@ -78,6 +79,8 @@ class BoxersController < ApplicationController
       :first_name,
       :last_name,
       :profile_image,
+      :isVisible,
+      :show_record,
       athlete_detail_attributes: [
         :fpi_card_id,
         :wins,
@@ -99,8 +102,9 @@ class BoxersController < ApplicationController
     params.require(:profile).permit(
       :first_name,
       :last_name,
-      :profile_type,
       :profile_image,
+      :isVisible,
+      :show_record,
       athlete_detail_attributes: [
         :id,
         :fpi_card_id,
