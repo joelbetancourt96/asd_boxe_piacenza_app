@@ -52,6 +52,21 @@ class BoxersControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "user[email]"
   end
 
+  test "admin new form marks required fields for browser validation" do
+    sign_in_as users(:two)
+
+    get new_boxer_url
+
+    assert_response :success
+    %w[profile[first_name] profile[last_name]].each do |name|
+      assert_select "input[name=?][required]", name
+    end
+    %w[fpi_card_id category wins draws losses weight].each do |field|
+      assert_select "input[name=?][required]", "profile[athlete_detail_attributes][#{field}]"
+    end
+    assert_select 'input[name="profile[athlete_detail_attributes][weight]"][min="0.1"]'
+  end
+
   test "admin creates a visible athlete profile without user or athlete detail defaults" do
     sign_in_as users(:two)
 
@@ -137,6 +152,33 @@ class BoxersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to login_url
   end
 
+  test "admin create with invalid data and uploaded photo re-renders the form" do
+    sign_in_as users(:two)
+    params = valid_boxer_params
+    params[:profile][:athlete_detail_attributes][:fpi_card_id] = athlete_details(:one).fpi_card_id
+    params[:profile][:profile_image] = uploaded_photo
+
+    assert_no_difference [ "Profile.count", "AthleteDetail.count" ] do
+      post boxers_url, params: params
+    end
+
+    assert_response :unprocessable_entity
+    assert_includes response.body, "La foto «Lomachenko.jpg» non è stata salvata"
+    assert_select 'img[src*="active_storage"]', count: 0
+  end
+
+  test "admin update with invalid data and new uploaded photo re-renders the form" do
+    sign_in_as users(:two)
+
+    patch boxer_url(profiles(:one)), params: {
+      profile: { first_name: "", profile_image: uploaded_photo }
+    }
+
+    assert_response :unprocessable_entity
+    assert_includes response.body, "La foto «Lomachenko.jpg» non è stata salvata"
+    assert_select 'img[src*="active_storage"]', count: 0
+  end
+
   test "admin renders edit form with profile type selector" do
     sign_in_as users(:two)
 
@@ -147,6 +189,15 @@ class BoxersControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def uploaded_photo
+    Rack::Test::UploadedFile.new(
+      StringIO.new("\xFF\xD8\xFF\xD9".b),
+      "image/jpeg",
+      true,
+      original_filename: "Lomachenko.jpg"
+    )
+  end
 
   def valid_boxer_params
     {

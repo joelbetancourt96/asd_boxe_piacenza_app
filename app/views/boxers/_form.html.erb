@@ -13,8 +13,13 @@
     <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
       <div>
         <p class="text-sm font-medium text-slate-300"><%= t("boxers.form.photo_title") %></p>
-        <% if boxer.profile_image.attached? %>
-          <%= image_tag boxer.profile_image, class: "mt-3 h-24 w-24 rounded-xl object-cover ring-2 ring-red-500/40" %>
+        <% profile_image = boxer.profile_image %>
+        <% if profile_image.attached? && profile_image.blob&.persisted? %>
+          <%= image_tag profile_image, class: "mt-3 h-24 w-24 rounded-xl object-cover ring-2 ring-red-500/40" %>
+        <% elsif profile_image.attached? %>
+          <div class="mt-3 flex min-h-24 w-full max-w-xs items-center justify-center rounded-xl border border-dashed border-red-500/50 bg-slate-900 px-3 py-3 text-center text-xs text-red-200">
+            <%= t("boxers.form.photo_not_saved", filename: profile_image.filename) %>
+          </div>
         <% else %>
           <div class="mt-3 flex h-24 w-24 items-center justify-center rounded-xl border border-dashed border-slate-600 bg-slate-900 text-xs text-slate-400">
             <%= t("boxers.form.no_photo") %>
@@ -32,12 +37,12 @@
   <div class="grid gap-5 sm:grid-cols-2">
     <div>
       <%= form.label :first_name, t("boxers.form.first_name"), class: "mb-2 block text-sm font-medium text-slate-200" %>
-      <%= form.text_field :first_name, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
+      <%= form.text_field :first_name, required: true, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
     </div>
 
     <div>
       <%= form.label :last_name, t("boxers.form.last_name"), class: "mb-2 block text-sm font-medium text-slate-200" %>
-      <%= form.text_field :last_name, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
+      <%= form.text_field :last_name, required: true, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
     </div>
   </div>
 
@@ -55,32 +60,32 @@
     <div class="grid gap-5 md:grid-cols-2">
       <div>
         <%= athlete_form.label :fpi_card_id, t("boxers.form.fpi_card_id"), class: "mb-2 block text-sm font-medium text-slate-200" %>
-        <%= athlete_form.text_field :fpi_card_id, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
+        <%= athlete_form.text_field :fpi_card_id, required: true, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
       </div>
 
       <div>
         <%= athlete_form.label :category, t("boxers.form.category"), class: "mb-2 block text-sm font-medium text-slate-200" %>
-        <%= athlete_form.text_field :category, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
+        <%= athlete_form.text_field :category, required: true, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
       </div>
 
       <div>
         <%= athlete_form.label :wins, t("boxers.form.wins"), class: "mb-2 block text-sm font-medium text-slate-200" %>
-        <%= athlete_form.number_field :wins, min: 0, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
+        <%= athlete_form.number_field :wins, min: 0, required: true, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
       </div>
 
       <div>
         <%= athlete_form.label :draws, t("boxers.form.draws"), class: "mb-2 block text-sm font-medium text-slate-200" %>
-        <%= athlete_form.number_field :draws, min: 0, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
+        <%= athlete_form.number_field :draws, min: 0, required: true, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
       </div>
 
       <div>
         <%= athlete_form.label :losses, t("boxers.form.losses"), class: "mb-2 block text-sm font-medium text-slate-200" %>
-        <%= athlete_form.number_field :losses, min: 0, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
+        <%= athlete_form.number_field :losses, min: 0, required: true, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
       </div>
 
       <div>
         <%= athlete_form.label :weight, t("boxers.form.weight"), class: "mb-2 block text-sm font-medium text-slate-200" %>
-        <%= athlete_form.number_field :weight, step: "0.1", min: 0, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
+        <%= athlete_form.number_field :weight, step: "0.1", min: 0.1, required: true, class: "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
       </div>
 
       <div>

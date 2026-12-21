@@ -198,6 +198,7 @@ en:
     form:
       photo_title: "Boxer photo"
       no_photo: "No photo"
+      photo_not_saved: "The photo “%{filename}” was not saved. Select it again to upload it."
       upload_photo: "Upload new photo"
       first_name: "First name"
       last_name: "Last name"

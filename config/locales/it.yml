@@ -169,6 +169,7 @@ it:
     form:
       photo_title: "Foto del pugile"
       no_photo: "Nessuna foto"
+      photo_not_saved: "La foto «%{filename}» non è stata salvata. Selezionala di nuovo per caricarla."
       upload_photo: "Carica nuova foto"
       first_name: "Nome"
       last_name: "Cognome"
