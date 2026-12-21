@@ -21,6 +21,11 @@ class Admin::SettingsController < Admin::BaseController
               .offset((@page - 1) * PER_PAGE)
   end
 
+  def courses
+    @courses = Course.order(:start_time, :name).load
+    render partial: "admin/settings/courses_section"
+  end
+
   private
 
   def filtered_boxers(query)

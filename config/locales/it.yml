@@ -270,6 +270,10 @@ it:
         eyebrow: "Area amministratore"
         title: "Impostazioni"
         description: "Gestisci i contenuti del sito. Le nuove funzionalità verranno aggiunte progressivamente in questa sezione."
+        sections:
+          loading: "Caricamento..."
+          load_error: "Errore nel caricamento della sezione."
+          retry: "Riprova"
         boxers:
           title: "Pugili"
           description: "Crea nuovi profili, modifica le schede e gestisci la visibilità dei pugili nella pagina pubblica."
@@ -315,9 +319,45 @@ it:
         courses:
           title: "Corsi"
           description: "Crea e modifica i corsi della palestra, gli orari e i giorni di allenamento."
+          view_all: "Vai ai corsi"
+          new: "Nuovo corso"
+          table:
+            caption: "Elenco dei corsi con orari, giorni e azioni"
+            name: "Nome"
+            start_time: "Inizio"
+            end_time: "Fine"
+            days: "Giorni"
+            actions: "Azioni"
+            edit: "Modifica"
+            delete: "Elimina"
+            delete_confirm: "Eliminare definitivamente il corso?"
+          empty: "Nessun corso presente. Creane uno nuovo per iniziare."
         gym_info:
           title: "Dati palestra"
           description: "Modifica indirizzo, contatti e informazioni fiscali mostrati nelle pagine pubbliche."
+    courses:
+      form:
+        name: "Nome"
+        start_time: "Orario di inizio"
+        end_time: "Orario di fine"
+        days_title: "Giorni di allenamento"
+        weekdays:
+          monday: "Lunedì"
+          tuesday: "Martedì"
+          wednesday: "Mercoledì"
+          thursday: "Giovedì"
+          friday: "Venerdì"
+        description: "Descrizione"
+        description_hint: "Testo mostrato nella card pubblica del corso (opzionale)."
+        cancel: "Annulla"
+      new:
+        eyebrow: "Nuovo corso"
+        title: "Crea un nuovo corso"
+        submit: "Crea corso"
+      edit:
+        eyebrow: "Modifica corso"
+        title: "Modifica il corso"
+        submit: "Salva modifiche"
 
   # Privacy Policy
   privacy_policy:
@@ -389,6 +429,11 @@ it:
     boxer_visibility_error: "Impossibile aggiornare la visibilità del pugile."
     boxer_destroyed: "%{name} è stato eliminato definitivamente."
     boxer_destroy_error: "Impossibile eliminare il pugile."
+    course_created: "Corso creato con successo."
+    course_updated: "Corso aggiornato con successo."
+    course_destroyed: "Il corso “%{name}” è stato eliminato."
+    course_has_enrollments: "Impossibile eliminare il corso: ci sono iscrizioni collegate."
+    course_destroy_error: "Impossibile eliminare il corso."
     boxer_visibility:
       visible: "visibile"
       hidden: "nascosto"

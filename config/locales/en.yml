@@ -299,6 +299,10 @@ en:
         eyebrow: "Admin area"
         title: "Settings"
         description: "Manage website content. New features will be added progressively to this section."
+        sections:
+          loading: "Loading..."
+          load_error: "Error loading the section."
+          retry: "Retry"
         boxers:
           title: "Boxers"
           description: "Create new profiles, edit boxer cards and manage boxer visibility on the public page."
@@ -344,9 +348,45 @@ en:
         courses:
           title: "Courses"
           description: "Create and edit gym courses, schedules and training days."
+          view_all: "Go to courses"
+          new: "New course"
+          table:
+            caption: "List of courses with times, days and actions"
+            name: "Name"
+            start_time: "Start"
+            end_time: "End"
+            days: "Days"
+            actions: "Actions"
+            edit: "Edit"
+            delete: "Delete"
+            delete_confirm: "Permanently delete the course?"
+          empty: "No courses yet. Create a new one to get started."
         gym_info:
           title: "Gym details"
           description: "Edit address, contact details and tax information shown on public pages."
+    courses:
+      form:
+        name: "Name"
+        start_time: "Start time"
+        end_time: "End time"
+        days_title: "Training days"
+        weekdays:
+          monday: "Monday"
+          tuesday: "Tuesday"
+          wednesday: "Wednesday"
+          thursday: "Thursday"
+          friday: "Friday"
+        description: "Description"
+        description_hint: "Text shown on the course's public card (optional)."
+        cancel: "Cancel"
+      new:
+        eyebrow: "New course"
+        title: "Create a new course"
+        submit: "Create course"
+      edit:
+        eyebrow: "Edit course"
+        title: "Edit the course"
+        submit: "Save changes"
 
   # Privacy Policy
   privacy_policy:
@@ -418,6 +458,11 @@ en:
     boxer_visibility_error: "Unable to update boxer visibility."
     boxer_destroyed: "%{name} has been permanently deleted."
     boxer_destroy_error: "Unable to delete the boxer."
+    course_created: "Course created successfully."
+    course_updated: "Course updated successfully."
+    course_destroyed: "The course “%{name}” has been deleted."
+    course_has_enrollments: "Unable to delete the course: linked enrollments exist."
+    course_destroy_error: "Unable to delete the course."
     boxer_visibility:
       visible: "visible"
       hidden: "hidden"

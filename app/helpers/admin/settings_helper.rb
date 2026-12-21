@@ -1,4 +1,6 @@
 module Admin::SettingsHelper
+  COURSE_WEEKDAYS = %i[monday tuesday wednesday thursday friday].freeze
+
   def admin_boxers_state(q: @search_query, sort: @sort_column, direction: @sort_direction, page: nil)
     state = {}
     state[:q] = q if q.present?
@@ -15,6 +17,13 @@ module Admin::SettingsHelper
   def admin_settings_sort_path(column)
     direction = @sort_column == column && @sort_direction == "asc" ? "desc" : "asc"
     admin_settings_list_path(sort: column, direction: direction)
+  end
+
+  def admin_course_days(course)
+    labels = COURSE_WEEKDAYS.select { |day| course.public_send(day) }
+                           .map { |day| t("courses.weekdays.#{day}") }
+
+    labels.any? ? labels.join(" - ") : "—"
   end
 
   # Compact page list: first, last and a window around the current page,

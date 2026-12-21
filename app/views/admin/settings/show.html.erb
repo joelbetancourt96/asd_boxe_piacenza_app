@@ -208,10 +208,14 @@
             </svg>
           </button>
         </h2>
-        <div id="corsi-panel" data-accordion-panel class="mt-4" hidden>
-          <p class="text-sm leading-6 text-slate-400">
-            <%= t(".courses.description") %>
-          </p>
+        <div id="corsi-panel"
+             data-accordion-panel
+             data-section-url="<%= admin_settings_courses_path %>"
+             data-loading-label="<%= t(".sections.loading") %>"
+             data-error-label="<%= t(".sections.load_error") %>"
+             data-retry-label="<%= t(".sections.retry") %>"
+             class="mt-4"
+             hidden>
         </div>
       </article>
 
@@ -244,20 +248,113 @@
   (() => {
     const toggles = document.querySelectorAll("[data-accordion-toggle]");
 
+    const setExpanded = (toggle, expanded) => {
+      const panel = document.getElementById(toggle.getAttribute("aria-controls"));
+      if (!panel) return;
+
+      toggle.setAttribute("aria-expanded", String(expanded));
+      panel.hidden = !expanded;
+
+      const icon = toggle.querySelector("[data-accordion-icon]");
+      if (icon) icon.classList.toggle("rotate-180", expanded);
+
+      if (expanded) loadPanel(panel);
+    };
+
+    const showStatus = (panel, message) => {
+      panel.replaceChildren();
+
+      const status = document.createElement("p");
+      status.className = "rounded-2xl border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-400";
+      status.setAttribute("role", "status");
+      status.textContent = message;
+      panel.append(status);
+
+      return status;
+    };
+
+    const showError = (panel) => {
+      const status = showStatus(panel, panel.dataset.errorLabel || "");
+
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "mt-3 inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white";
+      retry.textContent = panel.dataset.retryLabel || "";
+      retry.addEventListener("click", () => {
+        panel.dataset.loaded = "false";
+        loadPanel(panel);
+      });
+
+      status.append(retry);
+    };
+
+    const loadPanel = (panel) => {
+      const url = panel.dataset.sectionUrl;
+      if (!url || panel.dataset.loaded === "true" || panel.dataset.loading === "true") return;
+
+      panel.dataset.loading = "true";
+      panel.setAttribute("aria-busy", "true");
+      showStatus(panel, panel.dataset.loadingLabel || "");
+
+      fetch(url, { headers: { Accept: "text/html" } })
+        .then((response) => {
+          if (response.redirected) {
+            window.location.assign(response.url);
+            return null;
+          }
+
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+          const contentType = response.headers.get("Content-Type") || "";
+          if (!contentType.includes("text/html")) throw new Error("Unexpected content type");
+
+          return response.text();
+        })
+        .then((html) => {
+          if (html === null) return;
+
+          panel.innerHTML = html;
+          panel.dataset.loaded = "true";
+        })
+        .catch(() => {
+          panel.dataset.loaded = "false";
+          showError(panel);
+        })
+        .finally(() => {
+          delete panel.dataset.loading;
+          panel.removeAttribute("aria-busy");
+        });
+    };
+
+    const closeOthers = (targetToggle) => {
+      toggles.forEach((toggle) => {
+        if (toggle !== targetToggle) setExpanded(toggle, false);
+      });
+    };
+
+    const openFromHash = () => {
+      const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      if (!id) return;
+
+      const target = document.getElementById(id);
+      if (!target) return;
+
+      const targetToggle = target.querySelector("[data-accordion-toggle]");
+      if (!targetToggle) return;
+
+      closeOthers(targetToggle);
+      setExpanded(targetToggle, true);
+      target.scrollIntoView();
+    };
+
     toggles.forEach((toggle) => {
       toggle.addEventListener("click", () => {
-        const panel = document.getElementById(toggle.getAttribute("aria-controls"));
-        if (!panel) return;
-
         const expanded = toggle.getAttribute("aria-expanded") === "true";
-        const nextExpanded = !expanded;
-
-        toggle.setAttribute("aria-expanded", String(nextExpanded));
-        panel.hidden = !nextExpanded;
-
-        const icon = toggle.querySelector("[data-accordion-icon]");
-        if (icon) icon.classList.toggle("rotate-180", nextExpanded);
+        setExpanded(toggle, !expanded);
       });
     });
+
+    window.addEventListener("hashchange", openFromHash);
+    openFromHash();
   })();
 </script>

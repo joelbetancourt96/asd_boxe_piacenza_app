@@ -41,12 +41,68 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[type=button][aria-controls=corsi-panel][aria-expanded=false]", text: "Corsi"
     assert_select "button[type=button][aria-controls=dati-palestra-panel][aria-expanded=false]", text: "Dati palestra"
     assert_select "#pugili-panel[hidden]", count: 0
-    assert_select "#corsi-panel[hidden]", count: 1
+    assert_select "#corsi-panel[hidden][data-section-url=?]", admin_settings_courses_path
     assert_select "#dati-palestra-panel[hidden]", count: 1
     assert_select "#pugili-panel", text: /Crea nuovi profili/
-    assert_select "#corsi-panel", text: /Crea e modifica i corsi della palestra/
     assert_select "#dati-palestra-panel", text: /Modifica indirizzo, contatti e informazioni fiscali/
+    assert_no_match(/Corso Agonistico/, response.body)
     assert_no_match(/Prossimamente|In arrivo/, response.body)
+  end
+
+  test "redirects anonymous users from the courses section endpoint" do
+    get admin_settings_courses_url
+
+    assert_redirected_to login_url
+  end
+
+  test "redirects non admin users from the courses section endpoint" do
+    sign_in_as users(:one)
+
+    get admin_settings_courses_url
+
+    assert_redirected_to login_url
+  end
+
+  test "renders the courses section with schedules, weekdays and actions" do
+    sign_in_as users(:two)
+
+    get admin_settings_courses_url
+
+    assert_response :success
+    assert_select "table" do
+      assert_select "caption", text: "Elenco dei corsi con orari, giorni e azioni"
+      assert_select "th", text: "Nome"
+      assert_select "th", text: "Inizio"
+      assert_select "th", text: "Fine"
+      assert_select "th", text: "Giorni"
+      assert_select "th", text: "Azioni"
+      assert_select "tbody tr", count: Course.count
+    end
+    assert_includes css_select("tbody tr").first.text, "Corso Amatori Pomeridiani"
+    assert_select "td", text: "Corso Agonistico"
+    assert_select "td", text: "18:30"
+    assert_select "td", text: "20:00"
+    assert_select "td", text: "LUN - MAR - MER - GIO - VEN"
+    assert_select "a[href=?]", edit_admin_course_path(courses(:agonisti)), text: "Modifica"
+    assert_select "form[action=?]", admin_course_path(courses(:agonisti)) do
+      assert_select "input[name=_method][value=delete]"
+      assert_select "button", text: "Elimina"
+    end
+    assert_select "a[href=?]", courses_path, text: "Vai ai corsi"
+    assert_select "a[href=?]", new_admin_course_path, text: "Nuovo corso"
+    assert_select "[data-mobile-courses] li", count: Course.count
+  end
+
+  test "renders the empty courses state when there are no courses" do
+    Enrollment.delete_all
+    Course.delete_all
+    sign_in_as users(:two)
+
+    get admin_settings_courses_url
+
+    assert_response :success
+    assert_select "table", count: 0
+    assert_select "p", text: "Nessun corso presente. Creane uno nuovo per iniziare."
   end
 
   test "shows the boxers table with search, sortable headers and inline actions" do
