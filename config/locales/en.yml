@@ -343,14 +343,10 @@ en:
           empty: "No boxers yet. Create a new one to get started."
         courses:
           title: "Courses"
-          coming_soon: "Coming soon"
           description: "Create and edit gym courses, schedules and training days."
-          coming_soon_button: "Coming soon"
         gym_info:
           title: "Gym details"
-          coming_soon: "Coming soon"
           description: "Edit address, contact details and tax information shown on public pages."
-          coming_soon_button: "Coming soon"
 
   # Privacy Policy
   privacy_policy:

@@ -30,6 +30,25 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Dati palestra"
   end
 
+  test "renders the settings sections as an accessible accordion with boxers open by default" do
+    sign_in_as users(:two)
+
+    get admin_settings_url
+
+    assert_response :success
+    assert_select "[data-accordion-toggle]", count: 3
+    assert_select "button[type=button][aria-controls=pugili-panel][aria-expanded=true]", text: "Pugili"
+    assert_select "button[type=button][aria-controls=corsi-panel][aria-expanded=false]", text: "Corsi"
+    assert_select "button[type=button][aria-controls=dati-palestra-panel][aria-expanded=false]", text: "Dati palestra"
+    assert_select "#pugili-panel[hidden]", count: 0
+    assert_select "#corsi-panel[hidden]", count: 1
+    assert_select "#dati-palestra-panel[hidden]", count: 1
+    assert_select "#pugili-panel", text: /Crea nuovi profili/
+    assert_select "#corsi-panel", text: /Crea e modifica i corsi della palestra/
+    assert_select "#dati-palestra-panel", text: /Modifica indirizzo, contatti e informazioni fiscali/
+    assert_no_match(/Prossimamente|In arrivo/, response.body)
+  end
+
   test "shows the boxers table with search, sortable headers and inline actions" do
     sign_in_as users(:two)
 

@@ -314,14 +314,10 @@ it:
           empty: "Nessun pugile presente. Creane uno nuovo per iniziare."
         courses:
           title: "Corsi"
-          coming_soon: "Prossimamente"
           description: "Crea e modifica i corsi della palestra, gli orari e i giorni di allenamento."
-          coming_soon_button: "In arrivo"
         gym_info:
           title: "Dati palestra"
-          coming_soon: "Prossimamente"
           description: "Modifica indirizzo, contatti e informazioni fiscali mostrati nelle pagine pubbliche."
-          coming_soon_button: "In arrivo"
 
   # Privacy Policy
   privacy_policy:
