@@ -21,6 +21,9 @@ document.addEventListener("DOMContentLoaded", () => {
         isCoursesActive() {
           return this.currentPath === "/corsi"
         },
+        isNewsActive() {
+          return this.currentPath === "/notizie"
+        },
         isContactsActive() {
           return this.currentPath === "/contatti"
         },
@@ -32,5 +35,19 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
     }).mount(navbarApp)
+
+    const accountMenu = document.getElementById("account-menu");
+    if (accountMenu) {
+      document.addEventListener("click", (event) => {
+        if (accountMenu.open && !accountMenu.contains(event.target)) {
+          accountMenu.open = false;
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && accountMenu.open) {
+          accountMenu.open = false;
+        }
+      });
+    }
   }
 })

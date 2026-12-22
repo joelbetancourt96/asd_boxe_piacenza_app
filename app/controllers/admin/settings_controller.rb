@@ -26,6 +26,11 @@ class Admin::SettingsController < Admin::BaseController
     render partial: "admin/settings/courses_section"
   end
 
+  def news
+    @news_posts = NewsPost.recent_first.with_attached_images
+    render partial: "admin/settings/news_section"
+  end
+
   private
 
   def filtered_boxers(query)

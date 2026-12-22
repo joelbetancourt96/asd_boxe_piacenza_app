@@ -31,6 +31,10 @@ en:
   hello: "Hello world"
   app_name: "Boxe Piacenza"
   meta_title: "Palestra Bruno Orsi since 1968"
+  date:
+    formats:
+      default: "%d/%m/%Y"
+      long: "%d/%m/%Y"
 
   activerecord:
     models:
@@ -40,6 +44,7 @@ en:
       course: "Course"
       enrollment: "Enrollment"
       gym_info: "Gym details"
+      news_post: "News"
     attributes:
       profile:
         first_name: "First name"
@@ -85,6 +90,11 @@ en:
         info_email: "Information email"
         vat_number: "VAT number"
         fiscal_code: "Tax code"
+      news_post:
+        title: "Title"
+        event_date: "Event date"
+        description: "Description"
+        images: "Photos"
     errors:
       messages:
         blank: "can't be blank"
@@ -188,6 +198,17 @@ en:
               too_long: "VAT number can't exceed %{count} characters."
             fiscal_code:
               too_long: "Tax code can't exceed %{count} characters."
+        news_post:
+          attributes:
+            title:
+              blank: "Title can't be blank."
+              too_long: "Title can't exceed %{count} characters."
+            event_date:
+              blank: "Event date can't be blank."
+            images:
+              too_many: "You can upload at most %{count} photos."
+              invalid_content_type: "The photo %{filename} is not in a valid format (JPEG, PNG or WebP)."
+              file_too_large: "The photo %{filename} exceeds the %{max_size} MB limit."
 
   # Home Page
   home:
@@ -258,6 +279,18 @@ en:
       submit: "Save changes"
 
   # Contacts
+  # News
+  news:
+    title: "NEWS"
+    description: "The latest events, matches and achievements of the gym."
+    empty: "No news published yet."
+    gallery_aria: "More photos of %{title}"
+    pagination:
+      label: "News pagination"
+      previous: "Previous"
+      next: "Next"
+      page: "Page %{number}"
+
   contacts:
     title: "CONTACT US"
     address: "Address"
@@ -405,6 +438,21 @@ en:
             address: "Operating address"
             registered_office: "Registered office"
             contacts: "Contacts"
+        news:
+          title: "News"
+          description: "Create and manage gym news: matches, events and achievements."
+          view_all: "Go to News"
+          new: "New news"
+          table:
+            caption: "List of news with date, title, photos and actions"
+            event_date: "Date"
+            title: "Title"
+            photos: "Photos"
+            actions: "Actions"
+            edit: "Edit"
+            delete: "Delete"
+            delete_confirm: "Permanently delete this news and all its photos?"
+          empty: "No news published yet. Create a new one to get started."
     gym_infos:
       form:
         cancel: "Cancel"
@@ -439,6 +487,28 @@ en:
       edit:
         eyebrow: "Edit course"
         title: "Edit the course"
+        submit: "Save changes"
+
+    news_posts:
+      form:
+        title: "Title"
+        event_date: "Event date"
+        description: "Description"
+        description_hint: "Text shown on the news public card (optional)."
+        images_title: "Photos"
+        images_label: "Add photos"
+        images_hint: "Optional: up to %{count} photos, max %{max_size} MB each (JPEG, PNG or WebP). New photos are added to existing ones."
+        existing_images: "Current photos"
+        remove_image_label: "Remove photo"
+        pending_images_not_saved: "The newly selected photos were not saved: please select them again and retry."
+        cancel: "Cancel"
+      new:
+        eyebrow: "New news"
+        title: "Create a new news"
+        submit: "Create news"
+      edit:
+        eyebrow: "Edit news"
+        title: "Edit the news"
         submit: "Save changes"
 
   # Privacy Policy
@@ -518,6 +588,10 @@ en:
     course_destroy_error: "Unable to delete the course."
     gym_info_updated: "Gym details updated successfully."
     gym_info_missing: "Gym details not found."
+    news_post_created: "News created successfully."
+    news_post_updated: "News updated successfully."
+    news_post_destroyed: "The news “%{title}” has been deleted."
+    news_post_destroy_error: "Unable to delete the news."
     boxer_visibility:
       visible: "visible"
       hidden: "hidden"
@@ -557,10 +631,12 @@ en:
       about_us: "About us"
       subscriptions: "Subscriptions"
       courses: "Courses"
+      news: "News"
       contacts: "Contacts"
       boxers: "Boxers"
       settings: "Settings"
       login_register: "Login / Register"
       logout: "Logout"
       toggle_menu: "Open or close the menu"
+      account_menu: "Account menu"
       logo_alt: "ASD Boxe Piacenza Logo"

@@ -1,0 +1,14 @@
+match_home:
+  title: "Vittoria in casa"
+  event_date: "2026-12-10"
+  description: "Grande vittoria durante il match casalingo."
+
+match_away:
+  title: "Trasferta a Parma"
+  event_date: "2026-12-01"
+  description: ""
+
+goal_achieved:
+  title: "Obiettivo raggiunto"
+  event_date: "2025-11-20"
+  description: "Un traguardo importante per il nostro pugile."

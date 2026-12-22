@@ -2,6 +2,10 @@ it:
   hello: "Hello world"
   app_name: "Boxe Piacenza"
   meta_title: "Palestra Bruno Orsi dal 1968"
+  date:
+    formats:
+      default: "%d/%m/%Y"
+      long: "%d/%m/%Y"
 
   activerecord:
     models:
@@ -11,6 +15,7 @@ it:
       course: "Corso"
       enrollment: "Iscrizione"
       gym_info: "Dati palestra"
+      news_post: "Notizia"
     attributes:
       profile:
         first_name: "Nome"
@@ -56,6 +61,11 @@ it:
         info_email: "Email informazioni"
         vat_number: "Partita IVA"
         fiscal_code: "Codice fiscale"
+      news_post:
+        title: "Titolo"
+        event_date: "Data evento"
+        description: "Descrizione"
+        images: "Foto"
     errors:
       messages:
         blank: "non può essere vuoto"
@@ -159,6 +169,17 @@ it:
               too_long: "La partita IVA non può superare %{count} caratteri."
             fiscal_code:
               too_long: "Il codice fiscale non può superare %{count} caratteri."
+        news_post:
+          attributes:
+            title:
+              blank: "Il titolo non può essere vuoto."
+              too_long: "Il titolo non può superare %{count} caratteri."
+            event_date:
+              blank: "La data dell'evento non può essere vuota."
+            images:
+              too_many: "Puoi caricare al massimo %{count} foto."
+              invalid_content_type: "La foto %{filename} non è in un formato valido (JPEG, PNG o WebP)."
+              file_too_large: "La foto %{filename} supera il limite di %{max_size} MB."
 
   # Home Page
   home:
@@ -229,6 +250,18 @@ it:
       submit: "Salva modifiche"
 
   # Contacts
+  # News
+  news:
+    title: "NOTIZIE"
+    description: "Gli ultimi eventi, le gare e i traguardi della palestra."
+    empty: "Nessuna notizia pubblicata al momento."
+    gallery_aria: "Altre foto di %{title}"
+    pagination:
+      label: "Paginazione notizie"
+      previous: "Precedente"
+      next: "Successiva"
+      page: "Pagina %{number}"
+
   contacts:
     title: "CONTATTACI"
     address: "Indirizzo"
@@ -376,6 +409,21 @@ it:
             address: "Sede operativa"
             registered_office: "Sede legale"
             contacts: "Contatti"
+        news:
+          title: "Notizie"
+          description: "Crea e gestisci le notizie della palestra: gare, eventi e obiettivi raggiunti."
+          view_all: "Vai a Notizie"
+          new: "Nuova notizia"
+          table:
+            caption: "Elenco delle notizie con data, titolo, foto e azioni"
+            event_date: "Data"
+            title: "Titolo"
+            photos: "Foto"
+            actions: "Azioni"
+            edit: "Modifica"
+            delete: "Elimina"
+            delete_confirm: "Eliminare definitivamente questa notizia e tutte le sue foto?"
+          empty: "Nessuna notizia pubblicata. Creane una nuova per iniziare."
     gym_infos:
       form:
         cancel: "Annulla"
@@ -410,6 +458,28 @@ it:
       edit:
         eyebrow: "Modifica corso"
         title: "Modifica il corso"
+        submit: "Salva modifiche"
+
+    news_posts:
+      form:
+        title: "Titolo"
+        event_date: "Data evento"
+        description: "Descrizione"
+        description_hint: "Testo mostrato nella card pubblica della notizia (opzionale)."
+        images_title: "Foto"
+        images_label: "Aggiungi foto"
+        images_hint: "Facoltative: fino a %{count} foto, massimo %{max_size} MB ciascuna (JPEG, PNG o WebP). Le nuove foto vengono aggiunte a quelle esistenti."
+        existing_images: "Foto attuali"
+        remove_image_label: "Rimuovi foto"
+        pending_images_not_saved: "Le nuove foto selezionate non sono state salvate: riselezionale e riprova."
+        cancel: "Annulla"
+      new:
+        eyebrow: "Nuova notizia"
+        title: "Crea una nuova notizia"
+        submit: "Crea notizia"
+      edit:
+        eyebrow: "Modifica notizia"
+        title: "Modifica la notizia"
         submit: "Salva modifiche"
 
   # Privacy Policy
@@ -489,6 +559,10 @@ it:
     course_destroy_error: "Impossibile eliminare il corso."
     gym_info_updated: "Dati della palestra aggiornati con successo."
     gym_info_missing: "Dati della palestra non trovati."
+    news_post_created: "Notizia creata con successo."
+    news_post_updated: "Notizia aggiornata con successo."
+    news_post_destroyed: "La notizia “%{title}” è stata eliminata."
+    news_post_destroy_error: "Impossibile eliminare la notizia."
     boxer_visibility:
       visible: "visibile"
       hidden: "nascosto"
@@ -528,10 +602,12 @@ it:
       about_us: "Chi siamo"
       subscriptions: "Abbonamenti"
       courses: "Corsi"
+      news: "Notizie"
       contacts: "Contatti"
       boxers: "Pugili"
       settings: "Impostazioni"
       login_register: "Login / Registrati"
       logout: "Logout"
       toggle_menu: "Apri o chiudi il menu"
+      account_menu: "Menu account"
       logo_alt: "ASD Boxe Piacenza Logo"

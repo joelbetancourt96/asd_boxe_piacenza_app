@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -100,6 +100,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_120000) do
     t.datetime "updated_at", null: false
     t.boolean "singleton", default: true, null: false
     t.index ["singleton"], name: "index_gym_infos_on_singleton", unique: true
+  end
+
+  create_table "news_posts", force: :cascade do |t|
+    t.string "title", limit: 120, null: false
+    t.date "event_date", null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_date"], name: "index_news_posts_on_event_date"
   end
 
   create_table "profiles", force: :cascade do |t|

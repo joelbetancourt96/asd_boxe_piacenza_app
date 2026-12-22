@@ -6,6 +6,7 @@ class I18nTest < ActionDispatch::IntegrationTest
       root_url,
       aboutus_url,
       courses_url,
+      news_url,
       contactus_url,
       boxers_url,
       login_url,
@@ -41,6 +42,11 @@ class I18nTest < ActionDispatch::IntegrationTest
       assert_select "h2", "CHOOSE THE COURSE THAT SUITS YOUR NEEDS"
       assert_select "span", text: "MON"
       assert_select "p", text: /Constantly supervised by our federal coaches/
+
+      get news_url
+      assert_select "h1", "NEWS"
+      assert_select "p", text: /The latest events, matches and achievements of the gym\./
+      assert_select "article h2", text: "Vittoria in casa"
 
       get contactus_url
       assert_select "h2", "CONTACT US"
@@ -89,6 +95,18 @@ class I18nTest < ActionDispatch::IntegrationTest
         assert_response :success
         assert_no_match(/translation missing/i, response.body, "#{locale} admin gym info section")
 
+        get admin_settings_news_url
+        assert_response :success
+        assert_no_match(/translation missing/i, response.body, "#{locale} admin news section")
+
+        get new_admin_news_post_url
+        assert_response :success
+        assert_no_match(/translation missing/i, response.body, "#{locale} new news")
+
+        get edit_admin_news_post_url(news_posts(:match_home))
+        assert_response :success
+        assert_no_match(/translation missing/i, response.body, "#{locale} edit news")
+
         get admin_edit_settings_gym_info_url
         assert_response :success
         assert_no_match(/translation missing/i, response.body, "#{locale} edit gym info")
@@ -122,6 +140,7 @@ class I18nTest < ActionDispatch::IntegrationTest
       assert_select "h2", "Boxers"
       assert_select "h2", "Courses"
       assert_select "h2", "Gym details"
+      assert_select "h2", "News"
       assert_select "input[type=submit][value=?]", "Search"
       assert_select "th", text: /Last name/
       assert_select "th", text: /Weight \(kg\)/
@@ -134,6 +153,15 @@ class I18nTest < ActionDispatch::IntegrationTest
       assert_select "th", text: "Days"
       assert_select "a", text: "Go to courses"
       assert_select "a", text: "New course"
+
+      get admin_settings_news_url
+      assert_select "th", text: "Date"
+      assert_select "th", text: "Title"
+      assert_select "th", text: "Photos"
+      assert_select "th", text: "Actions"
+      assert_select "a", text: "Go to News"
+      assert_select "a", text: "New news"
+      assert_select "td", text: "Vittoria in casa"
 
       get admin_settings_gym_info_url
       assert_select "a", text: "Edit details"
@@ -151,6 +179,19 @@ class I18nTest < ActionDispatch::IntegrationTest
       assert_select "h1", "Create a new course"
       assert_select "p", text: "Training days"
       assert_select "input[type=submit][value=?]", "Create course"
+
+      get new_admin_news_post_url
+      assert_select "h1", "Create a new news"
+      assert_select "label", text: "Title"
+      assert_select "label", text: "Event date"
+      assert_select "label", text: "Description"
+      assert_select "p", text: "Photos"
+      assert_select "label", text: "Add photos"
+      assert_select "input[type=submit][value=?]", "Create news"
+
+      get edit_admin_news_post_url(news_posts(:match_home))
+      assert_select "h1", "Edit the news"
+      assert_select "input[type=submit][value=?]", "Save changes"
     end
   end
 

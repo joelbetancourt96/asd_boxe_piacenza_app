@@ -28,6 +28,7 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Pugili"
     assert_select "h2", text: "Corsi"
     assert_select "h2", text: "Dati palestra"
+    assert_select "h2", text: "Notizie"
   end
 
   test "renders the settings sections as an accessible accordion with boxers open by default" do
@@ -36,21 +37,30 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     get admin_settings_url
 
     assert_response :success
-    assert_select "[data-accordion-toggle]", count: 3
+    assert_select "[data-accordion-toggle]", count: 4
     assert_select "button[type=button][aria-controls=pugili-panel][aria-expanded=true]", text: "Pugili"
     assert_select "button[type=button][aria-controls=corsi-panel][aria-expanded=false]", text: "Corsi"
     assert_select "button[type=button][aria-controls=dati-palestra-panel][aria-expanded=false]", text: "Dati palestra"
+    assert_select "button[type=button][aria-controls=notizie-panel][aria-expanded=false]", text: "Notizie"
     assert_select "#pugili-panel[hidden]", count: 0
     assert_select "#corsi-panel[hidden][data-section-url=?]", admin_settings_courses_path
     assert_select "#dati-palestra-panel[hidden][data-section-url=?]", admin_settings_gym_info_path
+    assert_select "#notizie-panel[hidden][data-section-url=?]", admin_settings_news_path
     assert_select "#pugili-panel", text: /Crea nuovi profili/
     assert_select "#dati-palestra-panel form", count: 0
     assert_no_match(/Corso Agonistico/, response.body)
+    assert_no_match(/Vittoria in casa/, response.body)
     assert_no_match(/Prossimamente|In arrivo/, response.body)
   end
 
   test "redirects anonymous users from the courses section endpoint" do
     get admin_settings_courses_url
+
+    assert_redirected_to login_url
+  end
+
+  test "redirects anonymous users from the news section endpoint" do
+    get admin_settings_news_url
 
     assert_redirected_to login_url
   end
@@ -61,6 +71,56 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     get admin_settings_courses_url
 
     assert_redirected_to login_url
+  end
+
+  test "redirects non admin users from the news section endpoint" do
+    sign_in_as users(:one)
+
+    get admin_settings_news_url
+
+    assert_redirected_to login_url
+  end
+
+  test "renders the news section with dates, titles, photos and actions" do
+    sign_in_as users(:two)
+    news_posts(:match_home).images.attach(
+      Rack::Test::UploadedFile.new(StringIO.new("\xFF\xD8\xFF\xD9".b), "image/jpeg", true, original_filename: "foto.jpg")
+    )
+
+    get admin_settings_news_url
+
+    assert_response :success
+    assert_select "table" do
+      assert_select "caption", text: "Elenco delle notizie con data, titolo, foto e azioni"
+      assert_select "th", text: "Data"
+      assert_select "th", text: "Titolo"
+      assert_select "th", text: "Foto"
+      assert_select "th", text: "Azioni"
+      assert_select "tbody tr", count: NewsPost.count
+    end
+    assert_includes css_select("tbody tr").first.text, "Vittoria in casa"
+    assert_select "td", text: "10/12/2026"
+    assert_select "td", text: "Vittoria in casa"
+    assert_select "td", text: "1"
+    assert_select "a[href=?]", edit_admin_news_post_path(news_posts(:match_home)), text: "Modifica"
+    assert_select "form[action=?]", admin_news_post_path(news_posts(:match_home)) do
+      assert_select "input[name=_method][value=delete]"
+      assert_select "button", text: "Elimina"
+    end
+    assert_select "a[href=?]", news_path, text: "Vai a Notizie"
+    assert_select "a[href=?]", new_admin_news_post_path, text: "Nuova notizia"
+    assert_select "[data-mobile-news] li", count: NewsPost.count
+  end
+
+  test "renders the empty news state when there are no news" do
+    NewsPost.delete_all
+    sign_in_as users(:two)
+
+    get admin_settings_news_url
+
+    assert_response :success
+    assert_select "table", count: 0
+    assert_select "p", text: "Nessuna notizia pubblicata. Creane una nuova per iniziare."
   end
 
   test "renders the courses section with schedules, weekdays and actions" do

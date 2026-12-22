@@ -23,6 +23,7 @@ Rails.application.routes.draw do
   root "static_pages#home"
   get "chi-siamo", to: "aboutus#index", as: :aboutus
   get "corsi", to: "courses#index", as: :courses
+  get "notizie", to: "news#index", as: :news
   get "contatti", to: "contacts#index", as: :contactus
   post "contatti", to: "contacts#create", as: :contactus_create
 
@@ -35,10 +36,12 @@ Rails.application.routes.draw do
     root to: "settings#show"
     get "impostazioni", to: "settings#show", as: :settings
     get "impostazioni/corsi", to: "settings#courses", as: :settings_courses
+    get "impostazioni/notizie", to: "settings#news", as: :settings_news
     get "impostazioni/dati-palestra", to: "gym_infos#show", as: :settings_gym_info
     get "impostazioni/dati-palestra/modifica", to: "gym_infos#edit", as: :edit_settings_gym_info
     patch "impostazioni/dati-palestra", to: "gym_infos#update"
     resources :courses, only: [ :new, :create, :edit, :update, :destroy ], path: "corsi"
+    resources :news_posts, only: [ :new, :create, :edit, :update, :destroy ], path: "notizie"
     patch "impostazioni/pugili/:id/visibilita", to: "boxers#update_visibility", as: :boxer_visibility
     patch "impostazioni/pugili/:id/record-visibilita", to: "boxers#update_record_visibility", as: :boxer_record_visibility
     delete "impostazioni/pugili/:id", to: "boxers#destroy", as: :boxer
