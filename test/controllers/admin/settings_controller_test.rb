@@ -42,9 +42,9 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[type=button][aria-controls=dati-palestra-panel][aria-expanded=false]", text: "Dati palestra"
     assert_select "#pugili-panel[hidden]", count: 0
     assert_select "#corsi-panel[hidden][data-section-url=?]", admin_settings_courses_path
-    assert_select "#dati-palestra-panel[hidden]", count: 1
+    assert_select "#dati-palestra-panel[hidden][data-section-url=?]", admin_settings_gym_info_path
     assert_select "#pugili-panel", text: /Crea nuovi profili/
-    assert_select "#dati-palestra-panel", text: /Modifica indirizzo, contatti e informazioni fiscali/
+    assert_select "#dati-palestra-panel form", count: 0
     assert_no_match(/Corso Agonistico/, response.body)
     assert_no_match(/Prossimamente|In arrivo/, response.body)
   end

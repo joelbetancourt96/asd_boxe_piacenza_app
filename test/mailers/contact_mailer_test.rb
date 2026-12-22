@@ -18,6 +18,20 @@ class ContactMailerTest < ActionMailer::TestCase
     assert_match "Test message", mail.body.encoded
   end
 
+  test "submission_email follows the information email in gym info" do
+    contact_params = {
+      first_name: "John",
+      last_name: "Doe",
+      email: "john@example.com",
+      message: "Test message"
+    }
+    gym_infos(:asd_boxe_piacenza).update!(info_email: "nuova.info@boxepiacenza.it")
+
+    mail = ContactMailer.submission_email(contact_params)
+
+    assert_equal [ "nuova.info@boxepiacenza.it" ], mail.to
+  end
+
   test "submission_email in english" do
     contact_params = {
       first_name: "John",

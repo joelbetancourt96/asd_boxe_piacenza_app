@@ -44,6 +44,18 @@ it:
         start_date: "Data di inizio"
         end_date: "Data di fine"
         status: "Stato"
+      gym_info:
+        gym_name: "Nome della palestra"
+        gym_address: "Indirizzo"
+        gym_subaddress: "Presso / interno"
+        zip_code: "CAP"
+        city: "Città"
+        registered_office_address: "Sede legale"
+        phone: "Telefono"
+        mobile_phone: "Cellulare"
+        info_email: "Email informazioni"
+        vat_number: "Partita IVA"
+        fiscal_code: "Codice fiscale"
     errors:
       messages:
         blank: "non può essere vuoto"
@@ -125,6 +137,28 @@ it:
             end_date:
               blank: "La data di fine non può essere vuota."
               after_start_date: "deve essere successiva alla data di inizio"
+        gym_info:
+          attributes:
+            base:
+              single_record_exists: "Esiste già un record dei dati della palestra."
+            gym_name:
+              blank: "Il nome della palestra non può essere vuoto."
+              too_long: "Il nome della palestra non può superare %{count} caratteri."
+            gym_address:
+              blank: "L'indirizzo non può essere vuoto."
+            zip_code:
+              too_long: "Il CAP non può superare %{count} caratteri."
+            city:
+              blank: "La città non può essere vuota."
+              too_long: "La città non può superare %{count} caratteri."
+            info_email:
+              blank: "L'email informazioni non può essere vuota."
+              invalid: "L'email informazioni non è valida."
+            vat_number:
+              blank: "La partita IVA non può essere vuota."
+              too_long: "La partita IVA non può superare %{count} caratteri."
+            fiscal_code:
+              too_long: "Il codice fiscale non può superare %{count} caratteri."
 
   # Home Page
   home:
@@ -335,6 +369,25 @@ it:
         gym_info:
           title: "Dati palestra"
           description: "Modifica indirizzo, contatti e informazioni fiscali mostrati nelle pagine pubbliche."
+          edit: "Modifica dati"
+          empty: "Nessun dato della palestra configurato."
+          groups:
+            registry: "Anagrafica"
+            address: "Sede operativa"
+            registered_office: "Sede legale"
+            contacts: "Contatti"
+    gym_infos:
+      form:
+        cancel: "Annulla"
+        groups:
+          registry: "Anagrafica"
+          address: "Sede operativa"
+          registered_office: "Sede legale"
+          contacts: "Contatti"
+      edit:
+        eyebrow: "Dati palestra"
+        title: "Modifica i dati della palestra"
+        submit: "Salva modifiche"
     courses:
       form:
         name: "Nome"
@@ -434,6 +487,8 @@ it:
     course_destroyed: "Il corso “%{name}” è stato eliminato."
     course_has_enrollments: "Impossibile eliminare il corso: ci sono iscrizioni collegate."
     course_destroy_error: "Impossibile eliminare il corso."
+    gym_info_updated: "Dati della palestra aggiornati con successo."
+    gym_info_missing: "Dati della palestra non trovati."
     boxer_visibility:
       visible: "visibile"
       hidden: "nascosto"

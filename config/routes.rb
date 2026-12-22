@@ -35,6 +35,9 @@ Rails.application.routes.draw do
     root to: "settings#show"
     get "impostazioni", to: "settings#show", as: :settings
     get "impostazioni/corsi", to: "settings#courses", as: :settings_courses
+    get "impostazioni/dati-palestra", to: "gym_infos#show", as: :settings_gym_info
+    get "impostazioni/dati-palestra/modifica", to: "gym_infos#edit", as: :edit_settings_gym_info
+    patch "impostazioni/dati-palestra", to: "gym_infos#update"
     resources :courses, only: [ :new, :create, :edit, :update, :destroy ], path: "corsi"
     patch "impostazioni/pugili/:id/visibilita", to: "boxers#update_visibility", as: :boxer_visibility
     patch "impostazioni/pugili/:id/record-visibilita", to: "boxers#update_record_visibility", as: :boxer_record_visibility

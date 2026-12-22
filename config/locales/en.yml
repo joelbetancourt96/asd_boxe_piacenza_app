@@ -73,6 +73,18 @@ en:
         start_date: "Start date"
         end_date: "End date"
         status: "Status"
+      gym_info:
+        gym_name: "Gym name"
+        gym_address: "Address"
+        gym_subaddress: "Building / floor"
+        zip_code: "ZIP code"
+        city: "City"
+        registered_office_address: "Registered office"
+        phone: "Phone"
+        mobile_phone: "Mobile phone"
+        info_email: "Information email"
+        vat_number: "VAT number"
+        fiscal_code: "Tax code"
     errors:
       messages:
         blank: "can't be blank"
@@ -154,6 +166,28 @@ en:
             end_date:
               blank: "End date can't be blank."
               after_start_date: "must be after the start date"
+        gym_info:
+          attributes:
+            base:
+              single_record_exists: "A gym details record already exists."
+            gym_name:
+              blank: "Gym name can't be blank."
+              too_long: "Gym name can't exceed %{count} characters."
+            gym_address:
+              blank: "Address can't be blank."
+            zip_code:
+              too_long: "ZIP code can't exceed %{count} characters."
+            city:
+              blank: "City can't be blank."
+              too_long: "City can't exceed %{count} characters."
+            info_email:
+              blank: "Information email can't be blank."
+              invalid: "Information email is invalid."
+            vat_number:
+              blank: "VAT number can't be blank."
+              too_long: "VAT number can't exceed %{count} characters."
+            fiscal_code:
+              too_long: "Tax code can't exceed %{count} characters."
 
   # Home Page
   home:
@@ -364,6 +398,25 @@ en:
         gym_info:
           title: "Gym details"
           description: "Edit address, contact details and tax information shown on public pages."
+          edit: "Edit details"
+          empty: "No gym details configured."
+          groups:
+            registry: "General details"
+            address: "Operating address"
+            registered_office: "Registered office"
+            contacts: "Contacts"
+    gym_infos:
+      form:
+        cancel: "Cancel"
+        groups:
+          registry: "General details"
+          address: "Operating address"
+          registered_office: "Registered office"
+          contacts: "Contacts"
+      edit:
+        eyebrow: "Gym details"
+        title: "Edit gym details"
+        submit: "Save changes"
     courses:
       form:
         name: "Name"
@@ -463,6 +516,8 @@ en:
     course_destroyed: "The course “%{name}” has been deleted."
     course_has_enrollments: "Unable to delete the course: linked enrollments exist."
     course_destroy_error: "Unable to delete the course."
+    gym_info_updated: "Gym details updated successfully."
+    gym_info_missing: "Gym details not found."
     boxer_visibility:
       visible: "visible"
       hidden: "hidden"

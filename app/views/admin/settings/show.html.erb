@@ -235,10 +235,14 @@
             </svg>
           </button>
         </h2>
-        <div id="dati-palestra-panel" data-accordion-panel class="mt-4" hidden>
-          <p class="text-sm leading-6 text-slate-400">
-            <%= t(".gym_info.description") %>
-          </p>
+        <div id="dati-palestra-panel"
+             data-accordion-panel
+             data-section-url="<%= admin_settings_gym_info_path %>"
+             data-loading-label="<%= t(".sections.loading") %>"
+             data-error-label="<%= t(".sections.load_error") %>"
+             data-retry-label="<%= t(".sections.retry") %>"
+             class="mt-4"
+             hidden>
         </div>
       </article>
     </div>

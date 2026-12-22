@@ -85,6 +85,14 @@ class I18nTest < ActionDispatch::IntegrationTest
         assert_response :success
         assert_no_match(/translation missing/i, response.body, "#{locale} admin courses section")
 
+        get admin_settings_gym_info_url
+        assert_response :success
+        assert_no_match(/translation missing/i, response.body, "#{locale} admin gym info section")
+
+        get admin_edit_settings_gym_info_url
+        assert_response :success
+        assert_no_match(/translation missing/i, response.body, "#{locale} edit gym info")
+
         get new_admin_course_url
         assert_response :success
         assert_no_match(/translation missing/i, response.body, "#{locale} new course")
@@ -126,6 +134,18 @@ class I18nTest < ActionDispatch::IntegrationTest
       assert_select "th", text: "Days"
       assert_select "a", text: "Go to courses"
       assert_select "a", text: "New course"
+
+      get admin_settings_gym_info_url
+      assert_select "a", text: "Edit details"
+      assert_select "dt", text: "Gym name"
+      assert_select "dt", text: "VAT number"
+      assert_select "h3", text: "Contacts"
+
+      get admin_edit_settings_gym_info_url
+      assert_select "h1", "Edit gym details"
+      assert_select "label", text: "Gym name"
+      assert_select "label", text: "Information email"
+      assert_select "input[type=submit][value=?]", "Save changes"
 
       get new_admin_course_url
       assert_select "h1", "Create a new course"
