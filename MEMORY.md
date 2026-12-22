@@ -34,6 +34,7 @@ Memoria condivisa tra sessioni (max ~50 righe).
 - **Fix (2026-12-10):** rimossi i `puts` da `SessionsController#create` (login con email inesistente non più 500) e filtro `isVisible: true` in `/boxers.json`; test di regressione.
 - `ContactMailer` usa come mittente `SMTP_USERNAME`/`SMTP_USER` Gmail + App Password; `GymInfo.info_email` alimenta la pagina Contatti: tenerlo allineato.
 
+- **Footer pubblico (2026-12-22):** resta rosso brand `#ee1D23` (rollback palette slate e tentativo nero); refactoring solo tipografia/layout: griglia 5/4/3, titoli `text-xs` bianco/75, testi bianco/85, orari con righe `tabular-nums`, social in pulsanti 44px, telefono/email cliccabili.
 ## Prossimi step
 - Valutare attivazione Solid Queue (`SOLID_QUEUE_IN_PUMA`) per purge degli allegati e job.
 - Aggiornare `default_url_options` a `https://boxepiacenza.it` quando serviranno link nelle email.
