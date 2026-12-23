@@ -1,16 +1,12 @@
 class NewsController < ApplicationController
-  PER_PAGE = 6
+  UPCOMING_LIMIT = 5
 
   def index
-    @total_count = NewsPost.count
-    @total_pages = [ (@total_count / PER_PAGE.to_f).ceil, 1 ].max
-    @page = params[:page].to_i
-    @page = 1 if @page < 1
-    @page = @total_pages if @page > @total_pages
+    today = Date.current
+    visible = NewsPost.visible.with_attached_images
+    past_event = visible.where("event_date < ?", today).order(event_date: :desc, id: :desc).first
+    upcoming = visible.where("event_date >= ?", today).order(event_date: :asc, id: :asc).limit(UPCOMING_LIMIT)
 
-    @news_posts = NewsPost.recent_first
-                          .with_attached_images
-                          .limit(PER_PAGE)
-                          .offset((@page - 1) * PER_PAGE)
+    @news_posts = (past_event ? [ past_event ] : []) + upcoming.to_a
   end
 end

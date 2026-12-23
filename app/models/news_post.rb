@@ -13,6 +13,24 @@ class NewsPost < ApplicationRecord
   validate :validate_images
 
   scope :recent_first, -> { order(event_date: :desc, created_at: :desc, id: :desc) }
+  scope :visible, -> { where(is_visible: true) }
+
+  def self.cleanup_outdated!(today: Date.current)
+    last_event_date = where("event_date < ?", today).maximum(:event_date)
+    return 0 if last_event_date.blank?
+
+    removed = 0
+    where("event_date < ?", last_event_date).find_each do |news_post|
+      news_post.images.each(&:purge)
+      news_post.destroy!
+      removed += 1
+    end
+    removed
+  end
+
+  def past_event?(today = Date.current)
+    event_date.present? && event_date < today
+  end
 
   private
 

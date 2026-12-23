@@ -59,6 +59,7 @@ class Admin::NewsPostsController < Admin::BaseController
       :title,
       :event_date,
       :description,
+      :is_visible,
       images: [],
       remove_image_ids: []
     )

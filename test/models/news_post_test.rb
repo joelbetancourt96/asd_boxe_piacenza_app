@@ -7,6 +7,20 @@ class NewsPostTest < ActiveSupport::TestCase
     assert news_post.valid?
   end
 
+  test "is visible by default" do
+    news_post = NewsPost.new(title: "Nuova notizia", event_date: Date.new(2026, 12, 20))
+
+    assert news_post.is_visible
+  end
+
+  test "identifies past events relative to today" do
+    today = Date.new(2026, 12, 23)
+
+    assert NewsPost.new(event_date: Date.new(2026, 12, 22)).past_event?(today)
+    assert_not NewsPost.new(event_date: today).past_event?(today)
+    assert_not NewsPost.new(event_date: Date.new(2026, 12, 24)).past_event?(today)
+  end
+
   test "requires title and event date" do
     news_post = NewsPost.new
 
@@ -114,6 +128,35 @@ class NewsPostTest < ActiveSupport::TestCase
   test "orders posts by event date descending" do
     assert_equal [ news_posts(:match_home), news_posts(:match_away), news_posts(:goal_achieved) ],
                  NewsPost.recent_first.to_a
+  end
+
+  test "cleanup removes news older than the latest past event and purges images" do
+    NewsPost.delete_all
+    older = NewsPost.create!(title: "Vecchia", event_date: Date.new(2026, 11, 1))
+    older.images.attach(uploaded_photo("vecchia.jpg"))
+    older_attachment = older.images.attachments.first
+    older_blob_id = older_attachment.blob.id
+    latest_past = NewsPost.create!(title: "Ultima passata", event_date: Date.new(2026, 12, 20))
+    same_date = NewsPost.create!(title: "Stessa data", event_date: Date.new(2026, 12, 20))
+    future = NewsPost.create!(title: "Futura", event_date: Date.new(2027, 1, 10))
+
+    removed = NewsPost.cleanup_outdated!(today: Date.new(2026, 12, 23))
+
+    assert_equal 1, removed
+    assert_not NewsPost.exists?(older.id)
+    assert NewsPost.exists?(latest_past.id)
+    assert NewsPost.exists?(same_date.id)
+    assert NewsPost.exists?(future.id)
+    assert_not ActiveStorage::Attachment.exists?(older_attachment.id)
+    assert_not ActiveStorage::Blob.exists?(older_blob_id)
+  end
+
+  test "cleanup does nothing when there are no past events" do
+    NewsPost.delete_all
+    future = NewsPost.create!(title: "Futura", event_date: Date.new(2026, 12, 24))
+
+    assert_equal 0, NewsPost.cleanup_outdated!(today: Date.new(2026, 12, 23))
+    assert NewsPost.exists?(future.id)
   end
 
   private

@@ -23,9 +23,20 @@
         <% @news_posts.each do |news_post| %>
           <% images = news_post.images.attachments.map(&:blob) %>
           <% cover = images.first %>
+          <% past = news_post.past_event? %>
           <article class="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl">
             <% if cover %>
-              <%= image_tag cover, alt: news_post.title, loading: "lazy", class: "h-56 w-full object-cover" %>
+              <div class="relative overflow-hidden">
+                <%= image_tag cover, alt: news_post.title, loading: "lazy", class: "h-56 w-full object-cover" %>
+                <% if past %>
+                  <div class="pointer-events-none absolute inset-0 bg-slate-950/55" aria-hidden="true"></div>
+                  <span class="absolute left-4 top-4 rounded-full bg-slate-950/85 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white"><%= t("news.past_event") %></span>
+                <% end %>
+              </div>
+            <% elsif past %>
+              <div class="flex h-16 items-center rounded-t-3xl bg-slate-900 px-4">
+                <span class="rounded-full bg-slate-950/85 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white"><%= t("news.past_event") %></span>
+              </div>
             <% end %>
 
             <div class="flex flex-1 flex-col p-6">
@@ -53,34 +64,6 @@
           </article>
         <% end %>
       </div>
-
-      <% if @total_pages > 1 %>
-        <nav aria-label="<%= t("news.pagination.label") %>" class="mt-12 flex flex-wrap items-center justify-center gap-2">
-          <% if @page > 1 %>
-            <%= link_to t("news.pagination.previous"), news_path(page: @page - 1), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-red-500 hover:text-red-600" %>
-          <% else %>
-            <span aria-disabled="true" class="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-400">
-              <%= t("news.pagination.previous") %>
-            </span>
-          <% end %>
-
-          <% (1..@total_pages).each do |page| %>
-            <% if page == @page %>
-              <span aria-current="page" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-red-600 px-3 py-2 text-sm font-black text-white"><%= page %></span>
-            <% else %>
-              <%= link_to page, news_path(page: page), "aria-label": t("news.pagination.page", number: page), class: "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-red-500 hover:text-red-600" %>
-            <% end %>
-          <% end %>
-
-          <% if @page < @total_pages %>
-            <%= link_to t("news.pagination.next"), news_path(page: @page + 1), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-red-500 hover:text-red-600" %>
-          <% else %>
-            <span aria-disabled="true" class="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-400">
-              <%= t("news.pagination.next") %>
-            </span>
-          <% end %>
-        </nav>
-      <% end %>
     <% else %>
       <p class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-base text-slate-600">
         <%= t("news.empty") %>

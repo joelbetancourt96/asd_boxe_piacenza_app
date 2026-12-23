@@ -112,6 +112,19 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-mobile-news] li", count: NewsPost.count
   end
 
+  test "marks hidden news in the news section" do
+    news_posts(:match_away).update!(is_visible: false)
+    sign_in_as users(:two)
+
+    get admin_settings_news_url
+
+    assert_response :success
+    assert_select "tbody tr", text: /Trasferta a Parma.*Nascosta/ do
+      assert_select "span", text: "Nascosta"
+    end
+    assert_select "[data-mobile-news] li", text: /Trasferta a Parma.*Nascosta/
+  end
+
   test "renders the empty news state when there are no news" do
     NewsPost.delete_all
     sign_in_as users(:two)

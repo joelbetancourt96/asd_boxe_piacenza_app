@@ -95,6 +95,7 @@ en:
         event_date: "Event date"
         description: "Description"
         images: "Photos"
+        is_visible: "Visible in News"
     errors:
       messages:
         blank: "can't be blank"
@@ -285,6 +286,7 @@ en:
     description: "The latest events, matches and achievements of the gym."
     empty: "No news published yet."
     gallery_aria: "More photos of %{title}"
+    past_event: "Past event"
     pagination:
       label: "News pagination"
       previous: "Previous"
@@ -452,6 +454,7 @@ en:
             edit: "Edit"
             delete: "Delete"
             delete_confirm: "Permanently delete this news and all its photos?"
+            hidden: "Hidden"
           empty: "No news published yet. Create a new one to get started."
     gym_infos:
       form:
@@ -501,6 +504,7 @@ en:
         existing_images: "Current photos"
         remove_image_label: "Remove photo"
         pending_images_not_saved: "The newly selected photos were not saved: please select them again and retry."
+        is_visible_hint: "When disabled, the news is hidden from the public News page."
         cancel: "Cancel"
       new:
         eyebrow: "New news"

@@ -66,6 +66,7 @@ it:
         event_date: "Data evento"
         description: "Descrizione"
         images: "Foto"
+        is_visible: "Visibile in Notizie"
     errors:
       messages:
         blank: "non può essere vuoto"
@@ -256,6 +257,7 @@ it:
     description: "Gli ultimi eventi, le gare e i traguardi della palestra."
     empty: "Nessuna notizia pubblicata al momento."
     gallery_aria: "Altre foto di %{title}"
+    past_event: "Evento concluso"
     pagination:
       label: "Paginazione notizie"
       previous: "Precedente"
@@ -423,6 +425,7 @@ it:
             edit: "Modifica"
             delete: "Elimina"
             delete_confirm: "Eliminare definitivamente questa notizia e tutte le sue foto?"
+            hidden: "Nascosta"
           empty: "Nessuna notizia pubblicata. Creane una nuova per iniziare."
     gym_infos:
       form:
@@ -472,6 +475,7 @@ it:
         existing_images: "Foto attuali"
         remove_image_label: "Rimuovi foto"
         pending_images_not_saved: "Le nuove foto selezionate non sono state salvate: riselezionale e riprova."
+        is_visible_hint: "Se disattivata, la notizia non compare nella pagina pubblica Notizie."
         cancel: "Annulla"
       new:
         eyebrow: "Nuova notizia"

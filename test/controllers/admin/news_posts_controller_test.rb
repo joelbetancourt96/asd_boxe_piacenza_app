@@ -58,6 +58,7 @@ class Admin::NewsPostsControllerTest < ActionDispatch::IntegrationTest
       assert_select 'input[name="news_post[title]"][required][maxlength="120"]'
       assert_select 'input[type=date][name="news_post[event_date]"][required]'
       assert_select 'textarea[name="news_post[description]"]'
+      assert_select 'input[type=checkbox][name="news_post[is_visible]"][checked]'
       assert_select 'input[type=file][name="news_post[images][]"][multiple][accept="image/jpeg,image/png,image/webp"]'
       assert_select 'input[type=submit][value="Crea notizia"]'
     end
@@ -98,7 +99,21 @@ class Admin::NewsPostsControllerTest < ActionDispatch::IntegrationTest
     news_post = NewsPost.order(:id).last
     assert_equal "Solo titolo", news_post.title
     assert_nil news_post.description
+    assert news_post.is_visible?
     assert_not news_post.images.attached?
+  end
+
+  test "admin creates a hidden news post" do
+    sign_in_as users(:two)
+
+    assert_difference "NewsPost.count", 1 do
+      post admin_news_posts_url, params: {
+        news_post: { title: "Notizia nascosta", event_date: "2026-12-15", is_visible: "0" }
+      }
+    end
+
+    assert_redirected_to admin_settings_url(anchor: "notizie")
+    assert_not NewsPost.order(:id).last.is_visible?
   end
 
   test "admin cannot create a news post with invalid data" do
@@ -128,6 +143,7 @@ class Admin::NewsPostsControllerTest < ActionDispatch::IntegrationTest
       assert_select 'input[name="news_post[title]"][value="Vittoria in casa"]'
       assert_select 'input[type=date][name="news_post[event_date]"][value="2026-12-10"]'
       assert_select 'textarea[name="news_post[description]"]', text: /Grande vittoria/
+      assert_select 'input[type=checkbox][name="news_post[is_visible]"][checked]'
       assert_select 'input[type=checkbox][name="news_post[remove_image_ids][]"][value=?].sr-only', attachment.id
       assert_select "label[for=?][title='Rimuovi foto']", "remove_image_id_#{attachment.id}" do
         assert_select "svg"
@@ -139,6 +155,16 @@ class Admin::NewsPostsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "a[href=?]", admin_settings_path(anchor: "notizie"), text: "Annulla"
     assert_no_match(/>Rimuovi</, response.body)
+  end
+
+  test "admin updates a news post visibility" do
+    news_post = news_posts(:match_home)
+    sign_in_as users(:two)
+
+    patch admin_news_post_url(news_post), params: { news_post: { is_visible: "0" } }
+
+    assert_redirected_to admin_settings_url(anchor: "notizie")
+    assert_not news_post.reload.is_visible?
   end
 
   test "admin updates a news post and replaces an image" do

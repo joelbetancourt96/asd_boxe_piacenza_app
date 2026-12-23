@@ -1,5 +1,10 @@
 <li class="rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
-  <p class="truncate text-base font-black text-white"><%= news_post.title %></p>
+  <div class="flex items-start justify-between gap-2">
+    <p class="truncate text-base font-black text-white"><%= news_post.title %></p>
+    <% unless news_post.is_visible? %>
+      <span class="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300"><%= t("admin.settings.show.news.table.hidden") %></span>
+    <% end %>
+  </div>
 
   <dl class="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-900/60 p-3 text-xs">
     <div>

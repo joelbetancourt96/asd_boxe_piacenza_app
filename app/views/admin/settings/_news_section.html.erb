@@ -23,7 +23,12 @@
         <% @news_posts.each do |news_post| %>
           <tr class="align-middle">
             <td class="whitespace-nowrap px-2 py-3 text-slate-300"><%= l(news_post.event_date, format: :long) %></td>
-            <td class="px-2 py-3 font-semibold text-white"><%= news_post.title %></td>
+            <td class="px-2 py-3 font-semibold text-white">
+              <%= news_post.title %>
+              <% unless news_post.is_visible? %>
+                <span class="ml-2 inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300"><%= t("admin.settings.show.news.table.hidden") %></span>
+              <% end %>
+            </td>
             <td class="px-2 py-3 text-slate-300"><%= news_post.images.size %></td>
             <td class="px-2 py-3">
               <div class="flex items-center justify-end gap-2">
