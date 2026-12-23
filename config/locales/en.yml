@@ -29,9 +29,187 @@
 
 en:
   hello: "Hello world"
-  app_name: 'Boxe Piacenza'
-  meta_title: 'Palestra Bruno Orsi since 1968'
+  app_name: "Boxe Piacenza"
+  meta_title: "Palestra Bruno Orsi since 1968"
+  date:
+    formats:
+      default: "%d/%m/%Y"
+      long: "%d/%m/%Y"
 
+  activerecord:
+    models:
+      profile: "Profile"
+      athlete_detail: "Athlete detail"
+      user: "User"
+      course: "Course"
+      enrollment: "Enrollment"
+      gym_info: "Gym details"
+      news_post: "News"
+    attributes:
+      profile:
+        first_name: "First name"
+        last_name: "Last name"
+        profile_type: "Profile type"
+        profile_image: "Photo"
+        profile_types:
+          admin: "Administrator"
+          allenatore: "Coach"
+          atleta_agonista: "Competitive athlete"
+          amatore: "Amateur"
+      athlete_detail:
+        fpi_card_id: "FPI Card ID"
+        category: "Category"
+        wins: "Wins"
+        draws: "Draws"
+        losses: "Losses"
+        weight: "Weight"
+        nickname: "Nickname"
+        is_pro: "PRO athlete"
+      user:
+        email: "Email"
+        password: "Password"
+        password_confirmation: "Confirm password"
+      course:
+        name: "Name"
+        description: "Description"
+        start_time: "Start time"
+        end_time: "End time"
+      enrollment:
+        start_date: "Start date"
+        end_date: "End date"
+        status: "Status"
+      gym_info:
+        gym_name: "Gym name"
+        gym_address: "Address"
+        gym_subaddress: "Building / floor"
+        zip_code: "ZIP code"
+        city: "City"
+        registered_office_address: "Registered office"
+        phone: "Phone"
+        mobile_phone: "Mobile phone"
+        info_email: "Information email"
+        vat_number: "VAT number"
+        fiscal_code: "Tax code"
+      news_post:
+        title: "Title"
+        event_date: "Event date"
+        description: "Description"
+        images: "Photos"
+        is_visible: "Visible in News"
+    errors:
+      messages:
+        blank: "can't be blank"
+        taken: "has already been taken"
+        invalid: "is invalid"
+        confirmation: "doesn't match confirmation"
+        not_a_number: "must be a number"
+        not_an_integer: "must be an integer"
+        greater_than: "must be greater than %{count}"
+        greater_than_or_equal_to: "must be greater than or equal to %{count}"
+        inclusion: "is not included in the list"
+        too_short:
+          one: "is too short (minimum is 1 character)"
+          other: "is too short (minimum is %{count} characters)"
+        too_long:
+          one: "is too long (maximum is 1 character)"
+          other: "is too long (maximum is %{count} characters)"
+      models:
+        profile:
+          attributes:
+            first_name:
+              blank: "can't be blank"
+            last_name:
+              blank: "can't be blank"
+            profile_type:
+              blank: "can't be blank"
+        athlete_detail:
+          attributes:
+            fpi_card_id:
+              blank: "can't be blank"
+              taken: "has already been taken"
+            category:
+              blank: "can't be blank"
+            weight:
+              not_a_number: "must be a number"
+              greater_than: "must be greater than %{count}"
+            wins:
+              not_a_number: "must be a number"
+              not_an_integer: "must be an integer"
+              greater_than_or_equal_to: "must be greater than or equal to %{count}"
+            draws:
+              not_a_number: "must be a number"
+              not_an_integer: "must be an integer"
+              greater_than_or_equal_to: "must be greater than or equal to %{count}"
+            losses:
+              not_a_number: "must be a number"
+              not_an_integer: "must be an integer"
+              greater_than_or_equal_to: "must be greater than or equal to %{count}"
+            is_pro:
+              inclusion: "is not included in the list"
+            nickname:
+              too_long: "is too long (maximum is %{count} characters)"
+        user:
+          attributes:
+            email:
+              blank: "Email can't be blank."
+              taken: "Email has already been taken."
+              invalid: "Email is invalid."
+            password:
+              too_short:
+                one: "Password is too short (minimum is 1 character)."
+                other: "Password is too short (minimum is %{count} characters)."
+            password_confirmation:
+              blank: "Password confirmation can't be blank."
+              confirmation: "Password and confirmation don't match."
+        course:
+          attributes:
+            name:
+              blank: "Name can't be blank."
+            start_time:
+              blank: "Start time can't be blank."
+            end_time:
+              blank: "End time can't be blank."
+              after_start_time: "must be after the start time"
+        enrollment:
+          attributes:
+            start_date:
+              blank: "Start date can't be blank."
+            end_date:
+              blank: "End date can't be blank."
+              after_start_date: "must be after the start date"
+        gym_info:
+          attributes:
+            base:
+              single_record_exists: "A gym details record already exists."
+            gym_name:
+              blank: "Gym name can't be blank."
+              too_long: "Gym name can't exceed %{count} characters."
+            gym_address:
+              blank: "Address can't be blank."
+            zip_code:
+              too_long: "ZIP code can't exceed %{count} characters."
+            city:
+              blank: "City can't be blank."
+              too_long: "City can't exceed %{count} characters."
+            info_email:
+              blank: "Information email can't be blank."
+              invalid: "Information email is invalid."
+            vat_number:
+              blank: "VAT number can't be blank."
+              too_long: "VAT number can't exceed %{count} characters."
+            fiscal_code:
+              too_long: "Tax code can't exceed %{count} characters."
+        news_post:
+          attributes:
+            title:
+              blank: "Title can't be blank."
+              too_long: "Title can't exceed %{count} characters."
+            event_date:
+              blank: "Event date can't be blank."
+            images:
+              too_many: "You can upload at most %{count} photos."
+              invalid_content_type: "The photo %{filename} is not in a valid format (JPEG, PNG or WebP)."
+              file_too_large: "The photo %{filename} exceeds the %{max_size} MB limit."
 
   # Home Page
   home:
@@ -52,6 +230,9 @@ en:
   courses:
     title: "CHOOSE THE COURSE THAT SUITS YOUR NEEDS"
     description: "Whether you want to discover boxing to get back in shape, improve your endurance, or find a rhythm that fits your lifestyle, here you will find courses designed for every level: competitors, amateurs, youth, and children."
+    paragraph_2: "Constantly supervised by our federal coaches, you will work on coordination, stamina, strength and boxing technique in complete safety."
+    paragraph_3: "Each lesson is structured so you can progress at your own pace, learning the fundamentals of the \"noble art\" without any pressure and in an atmosphere of great respect."
+    quote: "On the ring, it is not only the hardest hitter who wins, but those with the consistency to train with passion every single day."
     weekdays:
       monday: "MON"
       tuesday: "TUE"
@@ -65,9 +246,59 @@ en:
     title: "OUR BOXERS"
     loading: "Loading boxers..."
     error: "Error loading boxers"
+    search_placeholder: "Search boxer by first or last name..."
+    clear_search: "Clear search"
+    no_results: "No boxers found"
+    no_results_for: 'No results matching "%{query}".'
     nickname_label: "Nickname"
+    form:
+      photo_title: "Boxer photo"
+      no_photo: "No photo"
+      photo_not_saved: "The photo “%{filename}” was not saved. Select it again to upload it."
+      upload_photo: "Upload new photo"
+      first_name: "First name"
+      last_name: "Last name"
+      visibility_title: "Visibility"
+      visible_field: "Visible on the public page"
+      show_record_field: "Show record (W/D/L)"
+      fpi_card_id: "FPI Card ID"
+      category: "Category"
+      wins: "Wins"
+      draws: "Draws"
+      losses: "Losses"
+      weight: "Weight (kg)"
+      nickname: "Nickname"
+      alignment: "Alignment"
+      pro_athlete: "PRO athlete"
+      cancel: "Cancel"
+    new:
+      eyebrow: "New boxer"
+      title: "Create a new boxer"
+      submit: "Create boxer"
+    edit:
+      eyebrow: "Edit boxer"
+      submit: "Save changes"
 
   # Contacts
+  # News
+  news:
+    title: "NEWS"
+    description: "The latest events, matches and achievements of the gym."
+    empty: "No news published yet."
+    gallery_aria: "More photos of %{title}"
+    gallery:
+      open_photo: "Open photo of %{title}"
+      close: "Close"
+      previous: "Previous photo"
+      next: "Next photo"
+      counter: "Photo {current} of {total}"
+    past_event: "Past event"
+    pagination:
+      label: "News pagination"
+      previous: "Previous"
+      next: "Next"
+      page: "Page %{number}"
+
   contacts:
     title: "CONTACT US"
     address: "Address"
@@ -76,34 +307,313 @@ en:
     form_title_1: "OR FILL OUT THE FORM"
     form_title_2: "WE WILL CONTACT YOU"
     form:
-      first_name: "First Name"
-      first_name_placeholder: "Il tuo nome"
-      last_name: "Cognome"
-      last_name_placeholder: "Il tuo cognome"
+      first_name: "First name"
+      first_name_placeholder: "Your first name"
+      last_name: "Last name"
+      last_name_placeholder: "Your last name"
       email: "Email"
-      email_placeholder: "La tua email"
-      message: "Messaggio"
-      message_placeholder: "Il tuo messaggio..."
-      privacy_text: "Accetto il trattamento dei dati personali secondo la"
+      email_placeholder: "Your email"
+      message: "Message"
+      message_placeholder: "Your message..."
+      privacy_text: "I accept the processing of personal data in accordance with the"
       privacy_policy: "Privacy Policy"
       submit: "Send Message"
 
   # Contact Mailer
   contact_mailer:
+    subject: "New contact message from %{name} %{lastname}"
     new_message: "New Contact Message"
     from: "From ASD Boxe Piacenza"
     full_name: "Full Name"
     email: "Email"
     message: "Message"
     footer: "This is an automated message from the ASD Boxe Piacenza contact form."
+    copyright: "© %{year} ASD Boxe Piacenza. All rights reserved."
     text_version:
       title: "NEW CONTACT MESSAGE"
       copyright: "© %{year} ASD Boxe Piacenza. All rights reserved."
+
+  # Sessions
+  sessions:
+    new:
+      eyebrow: "Sign in"
+      title: "Welcome back"
+      email: "Email"
+      password: "Password"
+      submit: "Sign in"
+      no_account: "Don't have an account?"
+      sign_up: "Sign up"
+
+  # Registrations
+  registrations:
+    new:
+      banner_brand: "Boxe Piacenza"
+      banner_title: "Join the gym"
+      banner_description: "Create your account to manage courses, privacy and access to club programs."
+      step_1: "Complete your personal details"
+      step_2: "Access club courses"
+      step_3: "Track progress and goals"
+      eyebrow: "Registration"
+      title: "Create your account"
+      errors_title: "Some errors occurred:"
+      first_name: "First name"
+      last_name: "Last name"
+      profile_type: "Profile type"
+      profile_type_prompt: "Select profile type"
+      email: "Email"
+      password: "Password"
+      password_confirmation: "Confirm password"
+      submit: "Create account"
+      already_account: "Already have an account?"
+      login: "Sign in"
+
+  # Admin Settings
+  admin:
+    settings:
+      show:
+        eyebrow: "Admin area"
+        title: "Settings"
+        description: "Manage website content. New features will be added progressively to this section."
+        sections:
+          loading: "Loading..."
+          load_error: "Error loading the section."
+          retry: "Retry"
+        boxers:
+          title: "Boxers"
+          description: "Create new profiles, edit boxer cards and manage boxer visibility on the public page."
+          view_all: "Go to boxers"
+          new: "New boxer"
+          search_placeholder: "Search by first or last name..."
+          search_aria: "Search boxer by first or last name"
+          search_submit: "Search"
+          reset_search: "Clear search"
+          table:
+            caption: "List of boxers with visibility, record and actions"
+            last_name: "Last name"
+            first_name: "First name"
+            nickname: "Nickname"
+            weight: "Weight"
+            fpi_card: "FPI Card"
+            visible: "Visible"
+            visibility_label: "Visibility"
+            actions: "Actions"
+            edit: "Edit"
+            delete: "Delete"
+            delete_confirm: "Permanently delete the boxer? The profile, competitive data and linked account will be removed."
+            visible_state: "Visible"
+            hidden_state: "Hidden"
+            visibility_aria: "Make %{name} %{action}"
+            hide_action: "hidden"
+            show_action: "visible"
+            record: "Record"
+            record_visible_state: "Shown"
+            record_hidden_state: "Hidden"
+            record_show_aria: "Show %{name}'s record"
+            record_hide_aria: "Hide %{name}'s record"
+          showing_html:
+            one: 'Showing <span class="font-semibold text-white">%{from}–%{to}</span> of <span class="font-semibold text-white">%{count}</span> boxer'
+            other: 'Showing <span class="font-semibold text-white">%{from}–%{to}</span> of <span class="font-semibold text-white">%{count}</span> boxers'
+          pagination:
+            label: "Boxers pagination"
+            previous: "Previous"
+            next: "Next"
+            page: "Page %{number}"
+          empty_search: "No boxers found for “%{query}”."
+          empty: "No boxers yet. Create a new one to get started."
+        courses:
+          title: "Courses"
+          description: "Create and edit gym courses, schedules and training days."
+          view_all: "Go to courses"
+          new: "New course"
+          table:
+            caption: "List of courses with times, days and actions"
+            name: "Name"
+            start_time: "Start"
+            end_time: "End"
+            days: "Days"
+            actions: "Actions"
+            edit: "Edit"
+            delete: "Delete"
+            delete_confirm: "Permanently delete the course?"
+          empty: "No courses yet. Create a new one to get started."
+        gym_info:
+          title: "Gym details"
+          description: "Edit address, contact details and tax information shown on public pages."
+          edit: "Edit details"
+          empty: "No gym details configured."
+          groups:
+            registry: "General details"
+            address: "Operating address"
+            registered_office: "Registered office"
+            contacts: "Contacts"
+        news:
+          title: "News"
+          description: "Create and manage gym news: matches, events and achievements."
+          view_all: "Go to News"
+          new: "New news"
+          table:
+            caption: "List of news with date, title, photos and actions"
+            event_date: "Date"
+            title: "Title"
+            photos: "Photos"
+            actions: "Actions"
+            edit: "Edit"
+            delete: "Delete"
+            delete_confirm: "Permanently delete this news and all its photos?"
+            hidden: "Hidden"
+          empty: "No news published yet. Create a new one to get started."
+    gym_infos:
+      form:
+        cancel: "Cancel"
+        groups:
+          registry: "General details"
+          address: "Operating address"
+          registered_office: "Registered office"
+          contacts: "Contacts"
+      edit:
+        eyebrow: "Gym details"
+        title: "Edit gym details"
+        submit: "Save changes"
+    courses:
+      form:
+        name: "Name"
+        start_time: "Start time"
+        end_time: "End time"
+        days_title: "Training days"
+        weekdays:
+          monday: "Monday"
+          tuesday: "Tuesday"
+          wednesday: "Wednesday"
+          thursday: "Thursday"
+          friday: "Friday"
+        description: "Description"
+        description_hint: "Text shown on the course's public card (optional)."
+        cancel: "Cancel"
+      new:
+        eyebrow: "New course"
+        title: "Create a new course"
+        submit: "Create course"
+      edit:
+        eyebrow: "Edit course"
+        title: "Edit the course"
+        submit: "Save changes"
+
+    news_posts:
+      form:
+        title: "Title"
+        event_date: "Event date"
+        description: "Description"
+        description_hint: "Text shown on the news public card (optional)."
+        images_title: "Photos"
+        images_label: "Add photos"
+        images_hint: "Optional: up to %{count} photos, max %{max_size} MB each (JPEG, PNG or WebP). New photos are added to existing ones."
+        existing_images: "Current photos"
+        remove_image_label: "Remove photo"
+        pending_images_not_saved: "The newly selected photos were not saved: please select them again and retry."
+        is_visible_hint: "When disabled, the news is hidden from the public News page."
+        cancel: "Cancel"
+      new:
+        eyebrow: "New news"
+        title: "Create a new news"
+        submit: "Create news"
+      edit:
+        eyebrow: "Edit news"
+        title: "Edit the news"
+        submit: "Save changes"
+
+  # Privacy Policy
+  privacy_policy:
+    title: "PRIVACY POLICY"
+    subtitle: "Pursuant to Article 13 of EU Regulation 2016/679 (GDPR)"
+    sections:
+      owner:
+        title: "1. Data Controller"
+        controller_label: "The data controller is"
+        registered_office: "Registered office:"
+        tax_code: "Tax code:"
+        vat_number: "VAT number:"
+        contact_email: "Contact email:"
+      data_types:
+        title: "2. Types of Data Collected"
+        intro: "The personal data collected through this website may include:"
+        provided_label: "Data voluntarily provided by the user:"
+        provided_text: "first name, last name, email address and message sent through the contact form or during registration."
+        navigation_label: "Navigation data:"
+        navigation_text: "IP addresses, browser type, access times collected in aggregate and anonymous form for security and technical operation purposes of the site."
+      purposes:
+        title: "3. Purposes and Legal Basis of Processing"
+        intro: "Personal data is processed exclusively to:"
+        item_1: "Respond to information requests submitted through the contact form."
+        item_2: "Manage account registration and access to the sports association services."
+        item_3: "Comply with legal, accounting and tax obligations or federal sports regulations (FPI/CONI)."
+        legal_basis: "The legal basis for processing is the explicit consent of the data subject or the performance of pre-contractual/contractual measures."
+      retention:
+        title: "4. Processing Methods and Data Retention Period"
+        body: "Data processing is carried out using electronic and IT tools, adopting appropriate security measures to prevent unauthorised access. Data will be retained only for the time strictly necessary to manage the request or for the period required by applicable regulations."
+      rights:
+        title: "5. Rights of the Data Subject"
+        body: "As a data subject, pursuant to Articles 15-22 of the GDPR, you have the right to request access to, rectification, erasure or restriction of the processing of your personal data, as well as to object to their processing. To exercise these rights, simply send an email to"
+
+  # Cookie Policy
+  cookie_policy:
+    title: "COOKIE POLICY"
+    subtitle: "Detailed information on the use of cookies and similar technologies"
+    sections:
+      what:
+        title: "1. What Are Cookies?"
+        body: "Cookies are small text files that websites visited by users send to their devices (usually the browser), where they are stored and then transmitted back to the same sites on the next visit."
+      used:
+        title: "2. Cookies Used by This Website"
+        intro: "This website uses only the following types of cookies:"
+        technical:
+          title: "Technical and Session Cookies"
+          body: "Necessary for the proper functioning of the site, managing the browsing session and accessing restricted areas (e.g. session cookies for user authentication). Prior user consent is not required for the installation of these cookies."
+        third_party:
+          title: "Third-Party Cookies"
+          body: "While browsing, elements hosted on external services may be loaded (for example maps, icons or fonts). These third parties may set their own cookies according to their respective privacy policies."
+      manage:
+        title: "3. Managing and Disabling Cookies"
+        body: "Users can manage or disable cookie preferences directly through their browser settings (Chrome, Firefox, Safari, Edge). Completely disabling technical cookies may compromise some essential site features, such as login or saving session preferences."
+      contacts:
+        title: "4. Contacts"
+        body: "If you have any questions about the use of cookies on this site, you can contact"
+        email_label: "at the email address"
 
   # Flash Messages
   flash:
     contact_success: "Message sent successfully! We will contact you soon."
     contact_error: "Error sending the message. Please try again later."
+    admin_required: "You must be an administrator to access this section."
+    login_required: "You must sign in to continue."
+    boxer_created: "Boxer created successfully."
+    boxer_updated: "Profile updated successfully."
+    boxer_visibility_updated: "%{name} is now %{status} on the Boxers page."
+    boxer_visibility_error: "Unable to update boxer visibility."
+    boxer_destroyed: "%{name} has been permanently deleted."
+    boxer_destroy_error: "Unable to delete the boxer."
+    course_created: "Course created successfully."
+    course_updated: "Course updated successfully."
+    course_destroyed: "The course “%{name}” has been deleted."
+    course_has_enrollments: "Unable to delete the course: linked enrollments exist."
+    course_destroy_error: "Unable to delete the course."
+    gym_info_updated: "Gym details updated successfully."
+    gym_info_missing: "Gym details not found."
+    news_post_created: "News created successfully."
+    news_post_updated: "News updated successfully."
+    news_post_destroyed: "The news “%{title}” has been deleted."
+    news_post_destroy_error: "Unable to delete the news."
+    boxer_visibility:
+      visible: "visible"
+      hidden: "hidden"
+    boxer_record_visibility_updated: "%{name}'s record is now %{status} on the Boxers page."
+    boxer_record_visibility_error: "Unable to update the boxer's record visibility."
+    boxer_record_visibility:
+      shown: "shown"
+      hidden: "hidden"
+    login_success: "Signed in successfully."
+    login_invalid: "Invalid email or password."
+    logout_success: "You have signed out successfully."
+    registration_success: "Registration completed successfully."
 
   # Layout
   layout:
@@ -120,18 +630,23 @@ en:
       amateurs_days: "Mon-Wed-Fri"
       kids_days: "Tue-Thu"
       weekend: "Sat-Sun"
-      fiscal_code: "C.F."
+      fiscal_code: "Tax code"
       follow_us: "Follow us"
       affiliations: "Affiliations"
-      phone_label: "Tel."
-      vat_number: "P.IVA"
-      email_label: "Mail:"
+      phone_label: "Phone:"
+      vat_number: "VAT no."
+      email_label: "Email:"
     navbar:
       home: "Home"
       about_us: "About us"
       subscriptions: "Subscriptions"
       courses: "Courses"
+      news: "News"
       contacts: "Contacts"
       boxers: "Boxers"
+      settings: "Settings"
       login_register: "Login / Register"
-      logo_alt: "ASD Boxe Piacenza Logo"  
+      logout: "Logout"
+      toggle_menu: "Open or close the menu"
+      account_menu: "Account menu"
+      logo_alt: "ASD Boxe Piacenza Logo"

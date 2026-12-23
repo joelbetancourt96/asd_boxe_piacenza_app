@@ -1,0 +1,52 @@
+<p class="mb-6 text-sm leading-6 text-slate-400">
+  <%= t("admin.settings.show.courses.description") %>
+</p>
+
+<div class="flex flex-col gap-3 sm:flex-row">
+  <%= link_to t("admin.settings.show.courses.view_all"), courses_path, class: "inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white sm:w-auto" %>
+  <%= link_to t("admin.settings.show.courses.new"), new_admin_course_path, class: "inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-500 sm:w-auto" %>
+</div>
+
+<% if @courses.any? %>
+  <div class="mt-6 hidden min-w-0 overflow-x-auto md:block">
+    <table class="w-full min-w-[720px] border-collapse text-left text-sm">
+      <caption class="sr-only"><%= t("admin.settings.show.courses.table.caption") %></caption>
+      <thead>
+        <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-500">
+          <th scope="col" class="px-2 py-3 font-bold"><%= t("admin.settings.show.courses.table.name") %></th>
+          <th scope="col" class="px-2 py-3 font-bold"><%= t("admin.settings.show.courses.table.start_time") %></th>
+          <th scope="col" class="px-2 py-3 font-bold"><%= t("admin.settings.show.courses.table.end_time") %></th>
+          <th scope="col" class="px-2 py-3 font-bold"><%= t("admin.settings.show.courses.table.days") %></th>
+          <th scope="col" class="px-2 py-3 text-right font-bold"><%= t("admin.settings.show.courses.table.actions") %></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-800">
+        <% @courses.each do |course| %>
+          <tr class="align-middle">
+            <td class="px-2 py-3 font-semibold text-white"><%= course.name %></td>
+            <td class="px-2 py-3 text-slate-300"><%= course.start_time&.strftime("%H:%M") || "—" %></td>
+            <td class="px-2 py-3 text-slate-300"><%= course.end_time&.strftime("%H:%M") || "—" %></td>
+            <td class="px-2 py-3 text-slate-300"><%= admin_course_days(course) %></td>
+            <td class="px-2 py-3">
+              <div class="flex items-center justify-end gap-2">
+                <%= link_to t("admin.settings.show.courses.table.edit"), edit_admin_course_path(course), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
+                <%= button_to t("admin.settings.show.courses.table.delete"), admin_course_path(course),
+                              method: :delete,
+                              class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-red-900/60 px-4 py-2 text-xs font-semibold text-red-300 transition hover:border-red-500 hover:bg-red-600 hover:text-white",
+                              form: { class: "inline", onsubmit: "return confirm('#{escape_javascript(t("admin.settings.show.courses.table.delete_confirm"))}')" } %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <ul class="mt-4 space-y-3 md:hidden" aria-label="<%= t("admin.settings.show.courses.table.caption") %>" data-mobile-courses>
+    <%= render partial: "course_card", collection: @courses, as: :course %>
+  </ul>
+<% else %>
+  <p class="mt-6 rounded-2xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-400">
+    <%= t("admin.settings.show.courses.empty") %>
+  </p>
+<% end %>

@@ -23,6 +23,7 @@ class BoxersController < ApplicationController
             category: athlete_detail&.category.presence,
             weight: athlete_detail&.weight || 0,
             is_pro: athlete_detail&.is_pro,
+            show_record: profile.show_record,
             nickname: athlete_detail&.nickname,
             image_url: profile_image_url(profile),
             edit_path: edit_boxer_path(profile)
@@ -48,7 +49,7 @@ class BoxersController < ApplicationController
     build_default_athlete_detail if @boxer.athlete_detail.nil?
 
     if @boxer.save
-      redirect_to boxers_path, notice: "Pugile creato con successo."
+      redirect_to boxers_path, notice: t("flash.boxer_created")
     else
       render :new, status: :unprocessable_entity
     end
@@ -60,7 +61,7 @@ class BoxersController < ApplicationController
 
   def update
     if @boxer.update(profile_params)
-      redirect_to boxers_path, notice: "Profilo aggiornato con successo."
+      redirect_to boxers_path, notice: t("flash.boxer_updated")
     else
       @boxer.build_athlete_detail if @boxer.athlete_detail.nil?
       render :edit, status: :unprocessable_entity
@@ -73,21 +74,13 @@ class BoxersController < ApplicationController
     @boxer = Profile.find(params[:id])
   end
 
-  def require_admin!
-    return if admin_user?
-
-    redirect_to login_path, alert: "Devi essere amministratore per modificare i pugili."
-  end
-
-  def admin_user?
-    current_user.present? && current_user.profile.present? && current_user.profile.admin?
-  end
-
   def create_profile_params
     params.require(:profile).permit(
       :first_name,
       :last_name,
       :profile_image,
+      :isVisible,
+      :show_record,
       athlete_detail_attributes: [
         :fpi_card_id,
         :wins,
@@ -109,8 +102,9 @@ class BoxersController < ApplicationController
     params.require(:profile).permit(
       :first_name,
       :last_name,
-      :profile_type,
       :profile_image,
+      :isVisible,
+      :show_record,
       athlete_detail_attributes: [
         :id,
         :fpi_card_id,

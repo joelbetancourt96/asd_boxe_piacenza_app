@@ -4,7 +4,7 @@ class ApplicationController < ActionController::Base
 
   before_action :set_gym_info
 
-  helper_method :current_user, :logged_in?, :authenticate_user!
+  helper_method :current_user, :logged_in?, :admin_user?, :authenticate_user!
 
   private
 
@@ -16,17 +16,23 @@ class ApplicationController < ActionController::Base
     current_user.present?
   end
 
+  def admin_user?
+    current_user&.profile&.admin? || false
+  end
+
+  def require_admin!
+    return if admin_user?
+
+    redirect_to login_path, alert: t("flash.admin_required")
+  end
+
   def authenticate_user!
     return if logged_in?
 
-    redirect_to login_path, alert: "Devi effettuare l'accesso per continuare."
+    redirect_to login_path, alert: t("flash.login_required")
   end
 
   def set_gym_info
-    # Rails cerca i dati nella cache con la chiave 'gym_info_global'
-    # Se non li trova, esegue la query e salva il risultato nella cache
-    @gym_info = Rails.cache.fetch("gym_info_global", expires_in: 24.hours) do
-      GymInfo.first
-    end
+    @gym_info = GymInfo.current
   end
 end

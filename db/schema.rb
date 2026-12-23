@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_205321) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -98,6 +98,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_205321) do
     t.string "fiscal_code", limit: 16
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "singleton", default: true, null: false
+    t.index ["singleton"], name: "index_gym_infos_on_singleton", unique: true
+  end
+
+  create_table "news_posts", force: :cascade do |t|
+    t.string "title", limit: 120, null: false
+    t.date "event_date", null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "is_visible", default: true, null: false
+    t.index ["event_date"], name: "index_news_posts_on_event_date"
+    t.index ["is_visible", "event_date"], name: "index_news_posts_on_is_visible_and_event_date"
   end
 
   create_table "profiles", force: :cascade do |t|
@@ -108,6 +121,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_205321) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "isVisible", default: true, null: false
+    t.boolean "show_record", default: false, null: false
+    t.index ["profile_type", "last_name", "first_name"], name: "index_profiles_on_profile_type_and_names"
     t.index ["user_id"], name: "index_profiles_on_user_id"
   end
 

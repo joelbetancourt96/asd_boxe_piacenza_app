@@ -1,33 +1,37 @@
 # MEMORY.md — ASD Boxe Piacenza
 
-Memoria condivisa tra sessioni (max ~50 righe).
+Memoria del progetto tra sessioni. Max ~50 righe: sintetizza o elimina ciò che non serve più.
 
-## Stato attuale (2026-12-19)
-- Sito live in produzione su **https://boxepiacenza.it** (dominio Aruba, scadenza 19/12/2027, 14,63 €/anno IVA incl.); `www` redirige al dominio principale e l'URL `https://asd-boxe-piacenza.onrender.com` resta abilitato.
-- Render: Web Service **Starter** ($7/mese, 0.5 CPU/512 MB, niente stand-by, porte SMTP sbloccate) + PostgreSQL **Basic** ($6/mese, backup automatici, nessuna scadenza a 30 giorni), regione Frankfurt, deploy Docker.
-- Password PostgreSQL ruotata via `ALTER USER` (DBeaver) e sincronizzata in `DATABASE_URL` su Render.
-- Storage immagini su **Cloudflare R2** (`asd-boxe-piacenza-prod`, free tier 10 GB); upload foto pugili verificato in produzione. Blob orfani ripuliti con `ActiveStorage::Blob.unattached.find_each(&:purge)`.
-- Email `/contatti` funzionante via Gmail SMTP 587: mittente `r.joelbetancourt96@gmail.com`, destinatario `info.boxepiacenzacr@gmail.com`, Reply-To email del visitatore.
-- Pagine attive: Home, Chi siamo, Corsi, Contatti, Pugili (`/boxers` + `/boxers.json` con filtro live e `isVisible: true`, creazione `/boxers/new` e modifica riservate ad `admin`), Signup/Login/Logout custom (`has_secure_password`).
-- CI GitHub Actions verde: `bin/brakeman`, `bin/importmap audit`, `bin/rubocop`, `bin/rails test` + `test:system`.
+## Stato attuale
+- Produzione live su https://boxepiacenza.it (dominio Aruba fino al 19/12/2027; `www` redirige; URL Render attivo). Render Frankfurt: Web Starter + PostgreSQL Basic; unico DB da `DATABASE_URL`.
+- Pagine pubbliche: Home, Chi siamo, Corsi, Notizie, Contatti, Privacy/Cookie, Pugili (`/boxers` vetrina + `/boxers.json`); auth custom `has_secure_password`; i18n completo it/en; CI GitHub Actions verde (`brakeman`, `importmap audit`, `rubocop`, `rails test` + `system`).
+- Storage immagini su Cloudflare R2 (`asd-boxe-piacenza-prod`, 10 GB free) in produzione; `/contatti` via Gmail SMTP 587 (mittente `r.joelbetancourt96@gmail.com`, destinatario `GymInfo.info_email`).
+- Admin `/admin/impostazioni`: accordion Pugili (tabella server-side 10/pagina, ricerca multi-parola, ordinamento, toggle visibilità/record, elimina in transazione), Corsi (CRUD), Dati Palestra (record unico), Notizie (CRUD + upload/purge foto).
+- Notizie pubbliche `/notizie`: solo visibili, ultimo passato mascherato + 5 futuri in ordine crescente; click su una foto apre il lightbox full-screen nativo (solo foto dell’evento, vanilla JS, nessuna dipendenza); pulizia periodica con `bin/rails news:cleanup_old` (distruttiva, su richiesta).
+- Test suite verde: 160 test, 1022 assertion (23/12/2026); verifica UI mobile con Chrome DevTools quando il MCP è disponibile.
 
 ## Decisioni (e perché)
-- **Piani a pagamento attivati:** Starter + DB Basic per eliminare stand-by, scadenza DB e blocco SMTP del piano Free.
-- **R2 free tier** invece dello storage locale: le foto pugili non sono più effimere ai re-deploy.
-- **`request_checksum_calculation` / `response_checksum_validation` = `when_required`** in `config/storage.yml`: senza questa patch gli upload R2 fallivano con `InvalidRequest`.
-- **Autenticazione custom + Vue 3 mirato:** `has_secure_password` invece di Devise; Vue solo su navbar mobile e filtro pugili.
-- **Cache 24h su `GymInfo.first`:** riduce query ripetute su header e footer.
-- **Pugili creati dall'admin senza account (2026-12-19):** `profiles.user_id` reso nullable (`belongs_to :user, optional: true`); `/boxers/new` crea solo profili `atleta_agonista` visibili (ignora `profile_type` dai params) con `athlete_detail` annidato e contatori a 0. `athlete_details.fpi_card_id` unico anche a livello DB (indice unico + validazione).
+- Render Starter + DB Basic: evitano stand-by, scadenza DB e blocco SMTP del piano Free.
+- R2 + `when_required`: foto persistenti ai deploy e upload funzionanti su R2.
+- Auth custom + Vue mirato: meno dipendenze; Vue solo su navbar mobile e filtro pugili.
+- Cache 24h `GymInfo.current`: riduce query ripetute; invalidazione `after_commit` su create/update/destroy.
+- Flag `isVisible` e `show_record` separati: visibilità profilo distinta dalla griglia record; pugili admin senza account (`user_id: nil`) e `profile_type` forzato `atleta_agonista`.
+- Notizie con `is_visible`: nasconde bozze/vecchie notizie senza cancellarle; pulizia distruttiva solo con rake su richiesta.
+- NewsPost foto: `removed_image_ids` virtuale esclude le foto da rimuovere dal limite di 8; purge solo dopo `save` riuscito, su errore le foto restano.
+- `Admin::BaseController` + `require_admin!`: autorizzazione admin centralizzata; il link “Impostazioni” è solo UI e non sostituisce il controllo server-side.
+- Seed idempotenti: `db:prepare` li esegue al primo avvio e non deve sovrascrivere dati modificati dall’admin.
 
 ## Apprendimenti ed errori da evitare
-- **Nota aperta — blob orfani Active Storage:** sovrascrivendo un allegato, `ActiveStorage::PurgeJob` può lasciare blob orfani finché non si attiva un queue adapter persistente (Solid Queue + `SOLID_QUEUE_IN_PUMA`, già predisposti ma non attivi).
-- **Nota aperta — `default_url_options`:** in produzione usa ancora `RENDER_EXTERNAL_HOSTNAME` (`asd-boxe-piacenza.onrender.com`); se le email conterranno link, passare a `boxepiacenza.it`.
-- **Fix (2026-12-19):** footer e pagina Contatti con safe navigation `@gym_info&.`; `GymInfo` nei seed con `find_or_create_by!` (niente `destroy_all`).
-- **Fix (2026-12-10):** rimossi i `puts` da `SessionsController#create` (login con email inesistente non più 500) e filtro `isVisible: true` in `/boxers.json`; test di regressione.
-- `ContactMailer` usa come mittente `SMTP_USERNAME`/`SMTP_USER` Gmail + App Password; `GymInfo.info_email` alimenta la pagina Contatti: tenerlo allineato.
+- Blob orfani: `ActiveStorage::PurgeJob` può lasciarli senza queue persistente; pulire con `ActiveStorage::Blob.unattached.find_each(&:purge)`.
+- Email con link: aggiornare `default_url_options` da `RENDER_EXTERNAL_HOSTNAME` a `https://boxepiacenza.it`.
+- Validazione foto NewsPost: `attachment_changes["images"]` include già le foto esistenti; non sommarle di nuovo.
+- Form foto esistenti news: X overlay con checkbox `sr-only` + card `has-[:checked]:hidden`, per nascondere subito senza salvare.
+- Upload foto pugile fallito: mostrare preview solo se `blob&.persisted?`, messaggio `photo_not_saved`; campi obbligatori con `required`.
+- `@gym_info` sempre con safe navigation; `profiles.isVisible` è camelCase, non confonderlo con `show_record`.
+- Importmap e moduli locali: un import relativo (`./file`) dentro `application.js` risolve a `/assets/file` e dà 404, bloccando tutto `application.js` (navbar Vue inclusa); aggiungere `pin "file"` in `config/importmap.rb` e importarlo con nome bare.
 
 ## Prossimi step
-- Valutare attivazione Solid Queue (`SOLID_QUEUE_IN_PUMA`) per purge degli allegati e job.
-- Aggiornare `default_url_options` a `https://boxepiacenza.it` quando serviranno link nelle email.
-- Completare setup SDD e subagenti in `.opencode/`.
-- Collegare un `User` ai profili pugile creati dall'admin (`user_id: nil`) quando servirà il login dell'atleta.
+- Valutare attivazione Solid Queue (`SOLID_QUEUE_IN_PUMA`) per purge e job.
+- Aggiornare `default_url_options` quando le email conterranno link.
+- Completare setup SDD/subagenti in `.opencode/` e collegare un `User` ai pugili admin quando servirà il login atleta.
+- Verificare a 375px le ultime modifiche UI quando Chrome DevTools torna disponibile.

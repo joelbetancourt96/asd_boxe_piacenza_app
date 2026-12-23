@@ -1,18 +1,32 @@
 it:
   hello: "Hello world"
-  app_name: 'Boxe Piacenza'
-  meta_title: 'Palestra Bruno Orsi dal 1968'
+  app_name: "Boxe Piacenza"
+  meta_title: "Palestra Bruno Orsi dal 1968"
+  date:
+    formats:
+      default: "%d/%m/%Y"
+      long: "%d/%m/%Y"
 
   activerecord:
     models:
       profile: "Profilo"
       athlete_detail: "Dettagli atleta"
+      user: "Utente"
+      course: "Corso"
+      enrollment: "Iscrizione"
+      gym_info: "Dati palestra"
+      news_post: "Notizia"
     attributes:
       profile:
         first_name: "Nome"
         last_name: "Cognome"
         profile_type: "Tipo profilo"
         profile_image: "Foto"
+        profile_types:
+          admin: "Amministratore"
+          allenatore: "Allenatore"
+          atleta_agonista: "Atleta agonista"
+          amatore: "Amatore"
       athlete_detail:
         fpi_card_id: "FPI Card ID"
         category: "Categoria"
@@ -22,7 +36,54 @@ it:
         weight: "Peso"
         nickname: "Nickname"
         is_pro: "Atleta PRO"
+      user:
+        email: "Email"
+        password: "Password"
+        password_confirmation: "Conferma password"
+      course:
+        name: "Nome"
+        description: "Descrizione"
+        start_time: "Orario di inizio"
+        end_time: "Orario di fine"
+      enrollment:
+        start_date: "Data di inizio"
+        end_date: "Data di fine"
+        status: "Stato"
+      gym_info:
+        gym_name: "Nome della palestra"
+        gym_address: "Indirizzo"
+        gym_subaddress: "Presso / interno"
+        zip_code: "CAP"
+        city: "Città"
+        registered_office_address: "Sede legale"
+        phone: "Telefono"
+        mobile_phone: "Cellulare"
+        info_email: "Email informazioni"
+        vat_number: "Partita IVA"
+        fiscal_code: "Codice fiscale"
+      news_post:
+        title: "Titolo"
+        event_date: "Data evento"
+        description: "Descrizione"
+        images: "Foto"
+        is_visible: "Visibile in Notizie"
     errors:
+      messages:
+        blank: "non può essere vuoto"
+        taken: "è già presente"
+        invalid: "non è valido"
+        confirmation: "non coincide con la conferma"
+        not_a_number: "deve essere un numero"
+        not_an_integer: "deve essere un numero intero"
+        greater_than: "deve essere maggiore di %{count}"
+        greater_than_or_equal_to: "deve essere maggiore o uguale a %{count}"
+        inclusion: "non è incluso nella lista"
+        too_short:
+          one: "è troppo corto (minimo 1 carattere)"
+          other: "è troppo corto (minimo %{count} caratteri)"
+        too_long:
+          one: "è troppo lungo (massimo 1 carattere)"
+          other: "è troppo lungo (massimo %{count} caratteri)"
       models:
         profile:
           attributes:
@@ -32,6 +93,94 @@ it:
               blank: "Il cognome non può essere vuoto."
             profile_type:
               blank: "Seleziona il tipo di profilo."
+        athlete_detail:
+          attributes:
+            fpi_card_id:
+              blank: "non può essere vuoto"
+              taken: "è già presente"
+            category:
+              blank: "non può essere vuoto"
+            weight:
+              not_a_number: "deve essere un numero"
+              greater_than: "deve essere maggiore di %{count}"
+            wins:
+              not_a_number: "deve essere un numero"
+              not_an_integer: "deve essere un numero intero"
+              greater_than_or_equal_to: "deve essere maggiore o uguale a %{count}"
+            draws:
+              not_a_number: "deve essere un numero"
+              not_an_integer: "deve essere un numero intero"
+              greater_than_or_equal_to: "deve essere maggiore o uguale a %{count}"
+            losses:
+              not_a_number: "deve essere un numero"
+              not_an_integer: "deve essere un numero intero"
+              greater_than_or_equal_to: "deve essere maggiore o uguale a %{count}"
+            is_pro:
+              inclusion: "non è incluso nella lista"
+            nickname:
+              too_long: "è troppo lungo (massimo %{count} caratteri)"
+        user:
+          attributes:
+            email:
+              blank: "L'email non può essere vuota."
+              taken: "L'email è già presente."
+              invalid: "L'email non è valida."
+            password:
+              too_short:
+                one: "La password è troppo corta (minimo 1 carattere)."
+                other: "La password è troppo corta (minimo %{count} caratteri)."
+            password_confirmation:
+              blank: "La conferma password non può essere vuota."
+              confirmation: "La password e la conferma non coincidono."
+        course:
+          attributes:
+            name:
+              blank: "Il nome non può essere vuoto."
+            start_time:
+              blank: "L'orario di inizio non può essere vuoto."
+            end_time:
+              blank: "L'orario di fine non può essere vuoto."
+              after_start_time: "deve essere successivo all'orario di inizio"
+        enrollment:
+          attributes:
+            start_date:
+              blank: "La data di inizio non può essere vuota."
+            end_date:
+              blank: "La data di fine non può essere vuota."
+              after_start_date: "deve essere successiva alla data di inizio"
+        gym_info:
+          attributes:
+            base:
+              single_record_exists: "Esiste già un record dei dati della palestra."
+            gym_name:
+              blank: "Il nome della palestra non può essere vuoto."
+              too_long: "Il nome della palestra non può superare %{count} caratteri."
+            gym_address:
+              blank: "L'indirizzo non può essere vuoto."
+            zip_code:
+              too_long: "Il CAP non può superare %{count} caratteri."
+            city:
+              blank: "La città non può essere vuota."
+              too_long: "La città non può superare %{count} caratteri."
+            info_email:
+              blank: "L'email informazioni non può essere vuota."
+              invalid: "L'email informazioni non è valida."
+            vat_number:
+              blank: "La partita IVA non può essere vuota."
+              too_long: "La partita IVA non può superare %{count} caratteri."
+            fiscal_code:
+              too_long: "Il codice fiscale non può superare %{count} caratteri."
+        news_post:
+          attributes:
+            title:
+              blank: "Il titolo non può essere vuoto."
+              too_long: "Il titolo non può superare %{count} caratteri."
+            event_date:
+              blank: "La data dell'evento non può essere vuota."
+            images:
+              too_many: "Puoi caricare al massimo %{count} foto."
+              invalid_content_type: "La foto %{filename} non è in un formato valido (JPEG, PNG o WebP)."
+              file_too_large: "La foto %{filename} supera il limite di %{max_size} MB."
 
   # Home Page
   home:
@@ -43,15 +192,18 @@ it:
   # About Us
   about_us:
     title: "CHI SIAMO"
-    paragraph_1: "Da oltre 50 anni La Boxe piacenza è il punto di riferimento per la pratice del pugilato a Piacenza. Fondata da Bruno Orsi, ex pugile, la società ha una storia consolidata di eccellenza e dedizione, abbiamo sviluppato una comunità di atleti e appassionati che condividono la passione per lo sport e il miglioramento personale."
+    paragraph_1: "Da oltre 50 anni La Boxe Piacenza è il punto di riferimento per la pratica del pugilato a Piacenza. Fondata da Bruno Orsi, ex pugile, la società ha una storia consolidata di eccellenza e dedizione. Abbiamo sviluppato una comunità di atleti e appassionati che condividono la passione per lo sport e il miglioramento personale."
     paragraph_2: "In uno spazio di 5.000 mq, luminoso e curato nei dettagli, trovi tutto ciò che serve per vivere il benessere a 360°. La nostra palestra offre un ambiente accogliente e motivante, dove ogni atleta, dal principiante all'agonista, può trovare il supporto e le risorse necessarie per raggiungere i propri obiettivi."
-    paragraph_3: "Con più di 40 ore di attività settimanali e istruttori qualificati, vi accompagniamo in un percorso su misura per restare in forma, migliorare la performance sportiva, ritrovare energia e raggiungere i vostri obiettivi."
-    paragraph_4: "La Boxe piacenza è il tuo spazio per allenarti, rigenerarti e stare bene ogni giorno."
+    paragraph_3: "Con più di 40 ore di attività settimanali e istruttori qualificati, vi accompagniamo in un percorso su misura per restare in forma, migliorare la performance sportiva, ritrovare energia e raggiungere i vostri traguardi."
+    paragraph_4: "La Boxe Piacenza è il tuo spazio per allenarti, rigenerarti e stare bene ogni giorno."
 
   # Courses
   courses:
     title: "SCEGLI IL CORSO ADATTO ALLE TUE ESIGENZE"
     description: "Che tu voglia scoprire la boxe per rimetterti in forma, migliorare la tua resistenza o trovare un ritmo adatto al tuo stile di vita, qui trovi corsi pensati per ogni livello: agonisti, amatori, giovani e bambini."
+    paragraph_2: "Seguiti costantemente dai nostri tecnici federali, lavorerai su coordinazione, fiato, forza e tecnica pugilistica in totale sicurezza."
+    paragraph_3: "Ogni lezione è strutturata per permetterti di progredire al tuo ritmo, imparando i fondamentali della \"nobile arte\" senza alcuna pressione e in un clima di grande rispetto."
+    quote: "Sul ring non vince solo chi colpisce più forte, ma chi ha la costanza di allenarsi con passione ogni singolo giorno."
     weekdays:
       monday: "LUN"
       tuesday: "MAR"
@@ -65,9 +217,59 @@ it:
     title: "I NOSTRI PUGILI"
     loading: "Caricamento pugili..."
     error: "Errore nel caricamento dei pugili"
+    search_placeholder: "Cerca pugile per nome o cognome..."
+    clear_search: "Pulisci ricerca"
+    no_results: "Nessun pugile trovato"
+    no_results_for: 'Nessun risultato corrispondente a "%{query}".'
     nickname_label: "Nickname"
+    form:
+      photo_title: "Foto del pugile"
+      no_photo: "Nessuna foto"
+      photo_not_saved: "La foto «%{filename}» non è stata salvata. Selezionala di nuovo per caricarla."
+      upload_photo: "Carica nuova foto"
+      first_name: "Nome"
+      last_name: "Cognome"
+      visibility_title: "Visibilità"
+      visible_field: "Visibile nella pagina pubblica"
+      show_record_field: "Mostra record (V/P/S)"
+      fpi_card_id: "FPI Card ID"
+      category: "Categoria"
+      wins: "Vittorie"
+      draws: "Pareggi"
+      losses: "Sconfitte"
+      weight: "Peso (kg)"
+      nickname: "Nickname"
+      alignment: "Allineamento"
+      pro_athlete: "Atleta PRO"
+      cancel: "Annulla"
+    new:
+      eyebrow: "Nuovo pugile"
+      title: "Crea un nuovo pugile"
+      submit: "Crea pugile"
+    edit:
+      eyebrow: "Modifica pugile"
+      submit: "Salva modifiche"
 
   # Contacts
+  # News
+  news:
+    title: "NOTIZIE"
+    description: "Gli ultimi eventi, le gare e i traguardi della palestra."
+    empty: "Nessuna notizia pubblicata al momento."
+    gallery_aria: "Altre foto di %{title}"
+    gallery:
+      open_photo: "Apri foto di %{title}"
+      close: "Chiudi"
+      previous: "Foto precedente"
+      next: "Foto successiva"
+      counter: "Foto {current} di {total}"
+    past_event: "Evento concluso"
+    pagination:
+      label: "Paginazione notizie"
+      previous: "Precedente"
+      next: "Successiva"
+      page: "Pagina %{number}"
+
   contacts:
     title: "CONTATTACI"
     address: "Indirizzo"
@@ -90,20 +292,299 @@ it:
 
   # Contact Mailer
   contact_mailer:
+    subject: "Nuovo messaggio di contatto da %{name} %{lastname}"
     new_message: "Nuovo Messaggio di Contatto"
     from: "Da ASD Boxe Piacenza"
     full_name: "Nome e Cognome"
     email: "Email"
     message: "Messaggio"
     footer: "Questo è un messaggio automatico da parte del modulo contatti di ASD Boxe Piacenza."
+    copyright: "© %{year} ASD Boxe Piacenza. Tutti i diritti riservati."
     text_version:
       title: "NUOVO MESSAGGIO DI CONTATTO"
       copyright: "© %{year} ASD Boxe Piacenza. Tutti i diritti riservati."
+
+  # Sessions
+  sessions:
+    new:
+      eyebrow: "Accedi"
+      title: "Bentornato"
+      email: "Email"
+      password: "Password"
+      submit: "Accedi"
+      no_account: "Non hai un account?"
+      sign_up: "Registrati"
+
+  # Registrations
+  registrations:
+    new:
+      banner_brand: "Boxe Piacenza"
+      banner_title: "Unisciti alla palestra"
+      banner_description: "Crea il tuo account per gestire corsi, riservatezza e accesso ai programmi del club."
+      step_1: "Completa i tuoi dati personali"
+      step_2: "Accedi ai corsi del club"
+      step_3: "Monitora progresso e obiettivi"
+      eyebrow: "Registrazione"
+      title: "Crea il tuo account"
+      errors_title: "Si sono verificati alcuni errori:"
+      first_name: "Nome"
+      last_name: "Cognome"
+      profile_type: "Tipo profilo"
+      profile_type_prompt: "Seleziona il tipo di profilo"
+      email: "Email"
+      password: "Password"
+      password_confirmation: "Conferma password"
+      submit: "Crea account"
+      already_account: "Hai già un account?"
+      login: "Accedi"
+
+  # Admin Settings
+  admin:
+    settings:
+      show:
+        eyebrow: "Area amministratore"
+        title: "Impostazioni"
+        description: "Gestisci i contenuti del sito. Le nuove funzionalità verranno aggiunte progressivamente in questa sezione."
+        sections:
+          loading: "Caricamento..."
+          load_error: "Errore nel caricamento della sezione."
+          retry: "Riprova"
+        boxers:
+          title: "Pugili"
+          description: "Crea nuovi profili, modifica le schede e gestisci la visibilità dei pugili nella pagina pubblica."
+          view_all: "Vai ai pugili"
+          new: "Nuovo pugile"
+          search_placeholder: "Cerca per nome o cognome..."
+          search_aria: "Cerca pugile per nome o cognome"
+          search_submit: "Cerca"
+          reset_search: "Azzera ricerca"
+          table:
+            caption: "Elenco dei pugili con visibilità, record e azioni"
+            last_name: "Cognome"
+            first_name: "Nome"
+            nickname: "Nickname"
+            weight: "Peso"
+            fpi_card: "FPI Card"
+            visible: "Visibile"
+            visibility_label: "Visibilità"
+            actions: "Azioni"
+            edit: "Modifica"
+            delete: "Elimina"
+            delete_confirm: "Eliminare definitivamente il pugile? Verranno rimossi profilo, dati agonistici e account collegato."
+            visible_state: "Visibile"
+            hidden_state: "Nascosto"
+            visibility_aria: "Rendi %{action} %{name}"
+            hide_action: "nascosto"
+            show_action: "visibile"
+            record: "Record"
+            record_visible_state: "Mostrato"
+            record_hidden_state: "Nascosto"
+            record_show_aria: "Mostra il record di %{name}"
+            record_hide_aria: "Nascondi il record di %{name}"
+          showing_html:
+            one: 'Mostrati <span class="font-semibold text-white">%{from}–%{to}</span> di <span class="font-semibold text-white">%{count}</span> pugile'
+            other: 'Mostrati <span class="font-semibold text-white">%{from}–%{to}</span> di <span class="font-semibold text-white">%{count}</span> pugili'
+          pagination:
+            label: "Paginazione pugili"
+            previous: "Precedente"
+            next: "Successiva"
+            page: "Pagina %{number}"
+          empty_search: "Nessun pugile trovato per “%{query}”."
+          empty: "Nessun pugile presente. Creane uno nuovo per iniziare."
+        courses:
+          title: "Corsi"
+          description: "Crea e modifica i corsi della palestra, gli orari e i giorni di allenamento."
+          view_all: "Vai ai corsi"
+          new: "Nuovo corso"
+          table:
+            caption: "Elenco dei corsi con orari, giorni e azioni"
+            name: "Nome"
+            start_time: "Inizio"
+            end_time: "Fine"
+            days: "Giorni"
+            actions: "Azioni"
+            edit: "Modifica"
+            delete: "Elimina"
+            delete_confirm: "Eliminare definitivamente il corso?"
+          empty: "Nessun corso presente. Creane uno nuovo per iniziare."
+        gym_info:
+          title: "Dati palestra"
+          description: "Modifica indirizzo, contatti e informazioni fiscali mostrati nelle pagine pubbliche."
+          edit: "Modifica dati"
+          empty: "Nessun dato della palestra configurato."
+          groups:
+            registry: "Anagrafica"
+            address: "Sede operativa"
+            registered_office: "Sede legale"
+            contacts: "Contatti"
+        news:
+          title: "Notizie"
+          description: "Crea e gestisci le notizie della palestra: gare, eventi e obiettivi raggiunti."
+          view_all: "Vai a Notizie"
+          new: "Nuova notizia"
+          table:
+            caption: "Elenco delle notizie con data, titolo, foto e azioni"
+            event_date: "Data"
+            title: "Titolo"
+            photos: "Foto"
+            actions: "Azioni"
+            edit: "Modifica"
+            delete: "Elimina"
+            delete_confirm: "Eliminare definitivamente questa notizia e tutte le sue foto?"
+            hidden: "Nascosta"
+          empty: "Nessuna notizia pubblicata. Creane una nuova per iniziare."
+    gym_infos:
+      form:
+        cancel: "Annulla"
+        groups:
+          registry: "Anagrafica"
+          address: "Sede operativa"
+          registered_office: "Sede legale"
+          contacts: "Contatti"
+      edit:
+        eyebrow: "Dati palestra"
+        title: "Modifica i dati della palestra"
+        submit: "Salva modifiche"
+    courses:
+      form:
+        name: "Nome"
+        start_time: "Orario di inizio"
+        end_time: "Orario di fine"
+        days_title: "Giorni di allenamento"
+        weekdays:
+          monday: "Lunedì"
+          tuesday: "Martedì"
+          wednesday: "Mercoledì"
+          thursday: "Giovedì"
+          friday: "Venerdì"
+        description: "Descrizione"
+        description_hint: "Testo mostrato nella card pubblica del corso (opzionale)."
+        cancel: "Annulla"
+      new:
+        eyebrow: "Nuovo corso"
+        title: "Crea un nuovo corso"
+        submit: "Crea corso"
+      edit:
+        eyebrow: "Modifica corso"
+        title: "Modifica il corso"
+        submit: "Salva modifiche"
+
+    news_posts:
+      form:
+        title: "Titolo"
+        event_date: "Data evento"
+        description: "Descrizione"
+        description_hint: "Testo mostrato nella card pubblica della notizia (opzionale)."
+        images_title: "Foto"
+        images_label: "Aggiungi foto"
+        images_hint: "Facoltative: fino a %{count} foto, massimo %{max_size} MB ciascuna (JPEG, PNG o WebP). Le nuove foto vengono aggiunte a quelle esistenti."
+        existing_images: "Foto attuali"
+        remove_image_label: "Rimuovi foto"
+        pending_images_not_saved: "Le nuove foto selezionate non sono state salvate: riselezionale e riprova."
+        is_visible_hint: "Se disattivata, la notizia non compare nella pagina pubblica Notizie."
+        cancel: "Annulla"
+      new:
+        eyebrow: "Nuova notizia"
+        title: "Crea una nuova notizia"
+        submit: "Crea notizia"
+      edit:
+        eyebrow: "Modifica notizia"
+        title: "Modifica la notizia"
+        submit: "Salva modifiche"
+
+  # Privacy Policy
+  privacy_policy:
+    title: "INFORMATIVA SULLA PRIVACY"
+    subtitle: "Ai sensi dell'art. 13 del Regolamento UE 2016/679 (GDPR)"
+    sections:
+      owner:
+        title: "1. Titolare del Trattamento"
+        controller_label: "Il titolare del trattamento dei dati è"
+        registered_office: "Sede legale:"
+        tax_code: "Codice Fiscale:"
+        vat_number: "Partita IVA:"
+        contact_email: "Email di contatto:"
+      data_types:
+        title: "2. Tipologia di Dati Raccolti"
+        intro: "I dati personali raccolti tramite questo sito web possono includere:"
+        provided_label: "Dati forniti volontariamente dall'utente:"
+        provided_text: "nome, cognome, indirizzo email e messaggio inviati tramite il modulo di contatto o in fase di registrazione."
+        navigation_label: "Dati di navigazione:"
+        navigation_text: "indirizzi IP, tipo di browser, orari di accesso raccolti in forma aggregata ed anonima per finalità di sicurezza e funzionamento tecnico del sito."
+      purposes:
+        title: "3. Finalità e Base Giuridica del Trattamento"
+        intro: "I dati personali sono trattati esclusivamente per:"
+        item_1: "Rispondere alle richieste di informazione inoltrate tramite il modulo contatti."
+        item_2: "Gestire la registrazione dell'account e l'accesso ai servizi dell'associazione sportiva."
+        item_3: "Adempiere a obblighi di legge, contabili e fiscali o regolamenti federali sportivi (FPI/CONI)."
+        legal_basis: "La base giuridica del trattamento è costituita dal consenso esplicito dell'interessato o dall'esecuzione di misure precontrattuali/contrattuali."
+      retention:
+        title: "4. Modalità e Periodo di Conservazione dei Dati"
+        body: "Il trattamento dei dati viene effettuato con strumenti elettronici e informatici, adottando adeguate misure di sicurezza per prevenire accessi non autorizzati. I dati saranno conservati solo per il tempo strettamente necessario a gestire la richiesta o per il periodo prescritto dalle normative vigenti."
+      rights:
+        title: "5. Diritti dell'Interessato"
+        body: "In qualità di interessato, ai sensi degli artt. 15-22 del GDPR, hai il diritto di richiedere l'accesso, la rettifica, la cancellazione o la limitazione del trattamento dei tuoi dati personali, nonché di opporti al loro trattamento. Per esercitare tali diritti è sufficiente inviare un'email a"
+
+  # Cookie Policy
+  cookie_policy:
+    title: "INFORMATIVA SUI COOKIE"
+    subtitle: "Informativa estesa sull'uso dei cookie e tecnologie analoghe"
+    sections:
+      what:
+        title: "1. Cosa sono i Cookie?"
+        body: "I cookie sono piccoli file di testo che i siti visitati dagli utenti inviano ai loro terminali (solitamente al browser), dove vengono memorizzati per essere poi ritrasmessi agli stessi siti alla successiva visita."
+      used:
+        title: "2. Cookie utilizzati da questo sito"
+        intro: "Il presente sito web fa uso esclusivamente delle seguenti tipologie di cookie:"
+        technical:
+          title: "Cookie Tecnici e di Sessione"
+          body: "Necessari per il corretto funzionamento del sito, la gestione della sessione di navigazione e l'accesso alle aree riservate (es. cookie di sessione per l'autenticazione utente). Per l'installazione di questi cookie non è richiesto il preventivo consenso dell'utente."
+        third_party:
+          title: "Cookie di Terze Parti"
+          body: "Durante la navigazione potrebbero essere richiamati elementi ospitati su servizi esterni (ad esempio mappe geografiche, icone o font). Tali terze parti possono impostare i propri cookie secondo le rispettive informative sulla privacy."
+      manage:
+        title: "3. Gestione e Disabilitazione dei Cookie"
+        body: "L'utente può gestire o disabilitare le preferenze relative ai cookie direttamente attraverso le impostazioni del proprio browser (Chrome, Firefox, Safari, Edge). La disabilitazione completa dei cookie tecnici potrebbe compromettere alcune funzionalità essenziali del sito, quali il login o il salvataggio delle preferenze di sessione."
+      contacts:
+        title: "4. Contatti"
+        body: "Per qualsiasi domanda o chiarimento sull'uso dei cookie su questo sito, puoi contattare"
+        email_label: "all'indirizzo email"
 
   # Flash Messages
   flash:
     contact_success: "Messaggio inviato con successo! Ti contatteremo presto."
     contact_error: "Errore nell'invio del messaggio. Riprova più tardi."
+    admin_required: "Devi essere amministratore per accedere a questa sezione."
+    login_required: "Devi effettuare l'accesso per continuare."
+    boxer_created: "Pugile creato con successo."
+    boxer_updated: "Profilo aggiornato con successo."
+    boxer_visibility_updated: "%{name} è ora %{status} nella pagina Pugili."
+    boxer_visibility_error: "Impossibile aggiornare la visibilità del pugile."
+    boxer_destroyed: "%{name} è stato eliminato definitivamente."
+    boxer_destroy_error: "Impossibile eliminare il pugile."
+    course_created: "Corso creato con successo."
+    course_updated: "Corso aggiornato con successo."
+    course_destroyed: "Il corso “%{name}” è stato eliminato."
+    course_has_enrollments: "Impossibile eliminare il corso: ci sono iscrizioni collegate."
+    course_destroy_error: "Impossibile eliminare il corso."
+    gym_info_updated: "Dati della palestra aggiornati con successo."
+    gym_info_missing: "Dati della palestra non trovati."
+    news_post_created: "Notizia creata con successo."
+    news_post_updated: "Notizia aggiornata con successo."
+    news_post_destroyed: "La notizia “%{title}” è stata eliminata."
+    news_post_destroy_error: "Impossibile eliminare la notizia."
+    boxer_visibility:
+      visible: "visibile"
+      hidden: "nascosto"
+    boxer_record_visibility_updated: "Il record di %{name} è ora %{status} nella pagina Pugili."
+    boxer_record_visibility_error: "Impossibile aggiornare la visibilità del record del pugile."
+    boxer_record_visibility:
+      shown: "mostrato"
+      hidden: "nascosto"
+    login_success: "Accesso effettuato con successo."
+    login_invalid: "Email o password non validi."
+    logout_success: "Ti sei disconnesso correttamente."
+    registration_success: "Registrazione completata con successo."
 
   # Layout
   layout:
@@ -131,7 +612,12 @@ it:
       about_us: "Chi siamo"
       subscriptions: "Abbonamenti"
       courses: "Corsi"
+      news: "Notizie"
       contacts: "Contatti"
       boxers: "Pugili"
+      settings: "Impostazioni"
       login_register: "Login / Registrati"
-      logo_alt: "ASD Boxe Piacenza Logo"  
+      logout: "Logout"
+      toggle_menu: "Apri o chiudi il menu"
+      account_menu: "Menu account"
+      logo_alt: "ASD Boxe Piacenza Logo"

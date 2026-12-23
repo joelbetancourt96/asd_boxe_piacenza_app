@@ -1,0 +1,85 @@
+<% input_class = "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30" %>
+<% label_class = "mb-2 block text-sm font-medium text-slate-200" %>
+
+<%= form_with model: news_post, url: url, method: method, local: true, class: "space-y-8" do |form| %>
+  <% if news_post.errors.any? %>
+    <div class="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">
+      <ul class="list-disc space-y-1 pl-5">
+        <% news_post.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="sm:col-span-2">
+      <%= form.label :title, NewsPost.human_attribute_name(:title), class: label_class %>
+      <%= form.text_field :title, required: true, maxlength: NewsPost::TITLE_MAX_LENGTH, class: input_class %>
+    </div>
+
+    <div>
+      <%= form.label :event_date, NewsPost.human_attribute_name(:event_date), class: label_class %>
+      <%= form.date_field :event_date, required: true, class: input_class %>
+    </div>
+  </div>
+
+  <div>
+    <%= form.label :description, NewsPost.human_attribute_name(:description), class: label_class %>
+    <%= form.text_area :description, rows: 5, class: input_class %>
+    <p class="mt-2 text-xs text-slate-500"><%= t("admin.news_posts.form.description_hint") %></p>
+  </div>
+
+  <div class="rounded-2xl border border-slate-700 bg-slate-950/70 p-4">
+    <label class="flex items-start gap-3">
+      <%= form.check_box :is_visible, class: "mt-0.5 h-5 w-5 shrink-0 rounded border-slate-600 bg-slate-900 text-red-600 focus:ring-red-500" %>
+      <span>
+        <span class="block text-sm font-medium text-slate-200"><%= NewsPost.human_attribute_name(:is_visible) %></span>
+        <span class="mt-1 block text-xs text-slate-500"><%= t("admin.news_posts.form.is_visible_hint") %></span>
+      </span>
+    </label>
+  </div>
+
+  <div class="rounded-2xl border border-slate-700 bg-slate-950/70 p-4">
+    <p class="mb-3 text-sm font-medium text-slate-300"><%= t("admin.news_posts.form.images_title") %></p>
+
+    <% existing_images = news_post.persisted? ? news_post.images_attachments.includes(:blob).select { |attachment| attachment.persisted? && attachment.blob&.persisted? } : [] %>
+    <% pending_images = news_post.images.attachments.reject(&:persisted?) %>
+
+    <% if existing_images.any? %>
+      <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500"><%= t("admin.news_posts.form.existing_images") %></p>
+      <div class="mb-4 grid gap-4 sm:grid-cols-2">
+        <% existing_images.each do |attachment| %>
+          <div class="relative overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 has-[:checked]:hidden has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-red-400">
+            <%= check_box_tag "news_post[remove_image_ids][]", attachment.id, false, id: "remove_image_id_#{attachment.id}", class: "sr-only" %>
+            <%= label_tag "remove_image_id_#{attachment.id}", class: "absolute right-2 top-2 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-slate-950/85 text-white shadow-lg transition hover:bg-red-600", title: t("admin.news_posts.form.remove_image_label") do %>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              <span class="sr-only"><%= t("admin.news_posts.form.remove_image_label") %></span>
+            <% end %>
+            <%= image_tag attachment.blob, alt: attachment.blob.filename.to_s, class: "h-32 w-full object-cover" %>
+            <p class="truncate px-3 py-2 text-xs text-slate-300" title="<%= attachment.blob.filename %>"><%= attachment.blob.filename %></p>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if pending_images.any? %>
+      <p class="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+        <%= t("admin.news_posts.form.pending_images_not_saved") %>
+      </p>
+    <% end %>
+
+    <%= form.label :images, t("admin.news_posts.form.images_label"), class: label_class %>
+    <%= form.file_field :images, multiple: true, accept: "image/jpeg,image/png,image/webp", class: "block w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 file:mr-4 file:rounded-full file:border-0 file:bg-red-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-red-500" %>
+    <p class="mt-2 text-xs text-slate-500">
+      <%= t("admin.news_posts.form.images_hint", count: NewsPost::MAX_IMAGES, max_size: NewsPost::MAX_IMAGE_SIZE / 1.megabyte) %>
+    </p>
+  </div>
+
+  <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <%= link_to t("admin.news_posts.form.cancel"), admin_settings_path(anchor: "notizie"), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
+    <%= form.submit submit_label, class: "inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-500" %>
+  </div>
+<% end %>

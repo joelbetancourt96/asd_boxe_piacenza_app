@@ -1,0 +1,67 @@
+<% weight = boxer.athlete_detail&.weight %>
+<% weight_value = weight.present? ? number_with_precision(weight, precision: 1, strip_insignificant_zeros: true) : "—" %>
+<% nickname = boxer.athlete_detail&.nickname.presence || "—" %>
+<% fpi_card = boxer.athlete_detail&.fpi_card_id.presence || "—" %>
+
+<li class="rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
+  <div class="flex items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="truncate text-base font-black text-white"><%= boxer.last_name %> <%= boxer.first_name %></p>
+      <p class="mt-0.5 truncate text-sm text-slate-400"><%= nickname %></p>
+    </div>
+    <span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider <%= boxer.isVisible ? "bg-emerald-500/15 text-emerald-300" : "bg-slate-800 text-slate-400" %>">
+      <%= boxer.isVisible ? t("admin.settings.show.boxers.table.visible_state") : t("admin.settings.show.boxers.table.hidden_state") %>
+    </span>
+  </div>
+
+  <dl class="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-900/60 p-3 text-xs">
+    <div>
+      <dt class="font-bold uppercase tracking-wider text-slate-500"><%= t("admin.settings.show.boxers.table.weight") %> (kg)</dt>
+      <dd class="mt-1 font-semibold text-slate-200"><%= weight_value %></dd>
+    </div>
+    <div>
+      <dt class="font-bold uppercase tracking-wider text-slate-500"><%= t("admin.settings.show.boxers.table.fpi_card") %></dt>
+      <dd class="mt-1 truncate font-semibold text-slate-200"><%= fpi_card %></dd>
+    </div>
+  </dl>
+
+  <div class="mt-3 flex items-center justify-between gap-3">
+    <span class="text-xs font-bold uppercase tracking-wider text-slate-400"><%= t("admin.settings.show.boxers.table.visibility_label") %></span>
+    <%= form_with url: admin_boxer_visibility_path(boxer, admin_boxers_state(page: @page)), method: :patch, class: "flex items-center gap-2" do %>
+      <%= hidden_field_tag :visible, "0", id: nil %>
+      <%= check_box_tag :visible, "1", boxer.isVisible,
+                        id: "boxer_visible_mobile_#{boxer.id}",
+                        class: "peer sr-only",
+                        onchange: "this.form.requestSubmit()",
+                        "aria-label": t("admin.settings.show.boxers.table.visibility_aria",
+                                        action: boxer.isVisible ? t("admin.settings.show.boxers.table.hide_action") : t("admin.settings.show.boxers.table.show_action"),
+                                        name: "#{boxer.first_name} #{boxer.last_name}") %>
+      <label for="boxer_visible_mobile_<%= boxer.id %>" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-slate-700 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-emerald-500 peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald-400">
+        <span class="sr-only"><%= boxer.isVisible ? t("admin.settings.show.boxers.table.visible_state") : t("admin.settings.show.boxers.table.hidden_state") %></span>
+      </label>
+    <% end %>
+  </div>
+
+  <div class="mt-3 flex items-center justify-between gap-3">
+    <span class="text-xs font-bold uppercase tracking-wider text-slate-400"><%= t("admin.settings.show.boxers.table.record") %></span>
+    <%= form_with url: admin_boxer_record_visibility_path(boxer, admin_boxers_state(page: @page)), method: :patch, class: "flex items-center gap-2" do %>
+      <%= hidden_field_tag :show_record, "0", id: nil %>
+      <%= check_box_tag :show_record, "1", boxer.show_record,
+                        id: "boxer_show_record_mobile_#{boxer.id}",
+                        class: "peer sr-only",
+                        onchange: "this.form.requestSubmit()",
+                        "aria-label": boxer.show_record ? t("admin.settings.show.boxers.table.record_hide_aria", name: "#{boxer.first_name} #{boxer.last_name}") : t("admin.settings.show.boxers.table.record_show_aria", name: "#{boxer.first_name} #{boxer.last_name}") %>
+      <label for="boxer_show_record_mobile_<%= boxer.id %>" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-slate-700 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-emerald-500 peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald-400">
+        <span class="sr-only"><%= boxer.show_record ? t("admin.settings.show.boxers.table.record_visible_state") : t("admin.settings.show.boxers.table.record_hidden_state") %></span>
+      </label>
+    <% end %>
+  </div>
+
+  <div class="mt-3 grid grid-cols-2 gap-2">
+    <%= link_to t("admin.settings.show.boxers.table.edit"), edit_boxer_path(boxer), class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white" %>
+    <%= button_to t("admin.settings.show.boxers.table.delete"), admin_boxer_path(boxer, admin_boxers_state(page: @page)),
+                  method: :delete,
+                  class: "inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-red-900/60 px-4 py-2 text-sm font-semibold text-red-300 transition hover:border-red-500 hover:bg-red-600 hover:text-white",
+                  form: { class: "w-full", onsubmit: "return confirm('#{escape_javascript(t("admin.settings.show.boxers.table.delete_confirm"))}')" } %>
+  </div>
+</li>
