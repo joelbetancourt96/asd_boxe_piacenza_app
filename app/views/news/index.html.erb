@@ -24,13 +24,15 @@
           <% images = news_post.images.attachments.map(&:blob) %>
           <% cover = images.first %>
           <% past = news_post.past_event? %>
-          <article class="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl">
+          <article class="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl" data-news-gallery data-news-gallery-title="<%= news_post.title %>" data-news-gallery-date="<%= l(news_post.event_date, format: :long) %>">
             <% if cover %>
               <div class="relative overflow-hidden">
-                <%= image_tag cover, alt: news_post.title, loading: "lazy", class: "h-56 w-full object-cover" %>
+                <button type="button" class="group block w-full cursor-zoom-in text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-500" data-news-gallery-image data-full-url="<%= url_for(cover) %>" aria-label="<%= t("news.gallery.open_photo", title: news_post.title) %>">
+                  <%= image_tag cover, alt: news_post.title, loading: "lazy", class: "h-56 w-full object-cover transition duration-300 group-hover:scale-[1.02] group-focus-visible:scale-[1.02]" %>
+                </button>
                 <% if past %>
                   <div class="pointer-events-none absolute inset-0 bg-slate-950/55" aria-hidden="true"></div>
-                  <span class="absolute left-4 top-4 rounded-full bg-slate-950/85 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white"><%= t("news.past_event") %></span>
+                  <span class="pointer-events-none absolute left-4 top-4 rounded-full bg-slate-950/85 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white"><%= t("news.past_event") %></span>
                 <% end %>
               </div>
             <% elsif past %>
@@ -56,7 +58,9 @@
               <% if images.size > 1 %>
                 <div class="mt-5 flex snap-x gap-3 overflow-x-auto pb-2" aria-label="<%= t("news.gallery_aria", title: news_post.title) %>">
                   <% images.drop(1).each do |image| %>
-                    <%= image_tag image, alt: news_post.title, loading: "lazy", class: "h-24 w-32 shrink-0 snap-start rounded-xl object-cover" %>
+                    <button type="button" class="group shrink-0 snap-start cursor-zoom-in overflow-hidden rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2" data-news-gallery-image data-full-url="<%= url_for(image) %>" aria-label="<%= t("news.gallery.open_photo", title: news_post.title) %>">
+                      <%= image_tag image, alt: news_post.title, loading: "lazy", class: "h-24 w-32 object-cover transition duration-300 group-hover:scale-105" %>
+                    </button>
                   <% end %>
                 </div>
               <% end %>
@@ -71,3 +75,5 @@
     <% end %>
   </div>
 </section>
+
+<%= render "news/lightbox" if @news_posts.any? %>

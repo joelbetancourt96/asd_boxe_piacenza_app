@@ -90,6 +90,7 @@ class NewsControllerTest < ActionDispatch::IntegrationTest
     assert_select "article", text: /Ultimo evento passato/ do
       assert_select "span", text: "Evento concluso"
       assert_select "div[class*='bg-slate-950/55']"
+      assert_select "button[data-news-gallery-image]", count: 1
     end
     assert_select "article", text: /Prossimo evento/ do
       assert_select "span", text: "Evento concluso", count: 0
@@ -120,6 +121,39 @@ class NewsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "shows a full screen gallery with trigger buttons for each event image" do
+    news_post = news_posts(:match_home)
+    3.times { |index| news_post.images.attach(uploaded_photo("foto#{index}.jpg")) }
+
+    get news_url
+
+    assert_response :success
+    assert_select "article[data-news-gallery][data-news-gallery-title=?]", "Vittoria in casa" do
+      assert_select "button[data-news-gallery-image][data-full-url]", count: 3
+      assert_select "button[data-news-gallery-image][aria-label=?]", "Apri foto di Vittoria in casa", count: 3
+      assert_select "button[data-news-gallery-image] img", count: 3
+    end
+    assert_select "dialog#news-lightbox[data-news-lightbox][data-counter-template=?]", "Foto {current} di {total}", count: 1 do
+      assert_select "[data-news-lightbox-title]"
+      assert_select "[data-news-lightbox-date]"
+      assert_select "img[data-news-lightbox-image]"
+      assert_select "button[data-news-lightbox-close][aria-label=?]", "Chiudi"
+      assert_select "button[data-news-lightbox-prev][aria-label=?]", "Foto precedente"
+      assert_select "button[data-news-lightbox-next][aria-label=?]", "Foto successiva"
+      assert_select "[data-news-lightbox-counter]"
+    end
+  end
+
+  test "does not render gallery triggers when news have no images" do
+    NewsPost.delete_all
+    create_news("Senza foto", Date.new(2026, 12, 24))
+
+    get news_url
+
+    assert_response :success
+    assert_select "button[data-news-gallery-image]", count: 0
+  end
+
   test "shows news without images without broken image tags" do
     news_posts(:match_home).images.purge
     news_posts(:match_away).images.purge
@@ -128,6 +162,16 @@ class NewsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "article img", count: 0
+  end
+
+  test "loads the news gallery module through the importmap" do
+    get news_url
+
+    assert_response :success
+    assert_select "script[type=importmap]", count: 1 do |elements|
+      importmap = JSON.parse(elements.first.text)
+      assert importmap["imports"].key?("news_gallery")
+    end
   end
 
   test "inserts the news link in the navigation for everyone" do

@@ -257,6 +257,12 @@ it:
     description: "Gli ultimi eventi, le gare e i traguardi della palestra."
     empty: "Nessuna notizia pubblicata al momento."
     gallery_aria: "Altre foto di %{title}"
+    gallery:
+      open_photo: "Apri foto di %{title}"
+      close: "Chiudi"
+      previous: "Foto precedente"
+      next: "Foto successiva"
+      counter: "Foto {current} di {total}"
     past_event: "Evento concluso"
     pagination:
       label: "Paginazione notizie"

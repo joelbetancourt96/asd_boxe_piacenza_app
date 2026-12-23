@@ -286,6 +286,12 @@ en:
     description: "The latest events, matches and achievements of the gym."
     empty: "No news published yet."
     gallery_aria: "More photos of %{title}"
+    gallery:
+      open_photo: "Open photo of %{title}"
+      close: "Close"
+      previous: "Previous photo"
+      next: "Next photo"
+      counter: "Photo {current} of {total}"
     past_event: "Past event"
     pagination:
       label: "News pagination"

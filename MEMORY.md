@@ -7,8 +7,8 @@ Memoria del progetto tra sessioni. Max ~50 righe: sintetizza o elimina ciò che 
 - Pagine pubbliche: Home, Chi siamo, Corsi, Notizie, Contatti, Privacy/Cookie, Pugili (`/boxers` vetrina + `/boxers.json`); auth custom `has_secure_password`; i18n completo it/en; CI GitHub Actions verde (`brakeman`, `importmap audit`, `rubocop`, `rails test` + `system`).
 - Storage immagini su Cloudflare R2 (`asd-boxe-piacenza-prod`, 10 GB free) in produzione; `/contatti` via Gmail SMTP 587 (mittente `r.joelbetancourt96@gmail.com`, destinatario `GymInfo.info_email`).
 - Admin `/admin/impostazioni`: accordion Pugili (tabella server-side 10/pagina, ricerca multi-parola, ordinamento, toggle visibilità/record, elimina in transazione), Corsi (CRUD), Dati Palestra (record unico), Notizie (CRUD + upload/purge foto).
-- Notizie pubbliche `/notizie`: solo visibili, ultimo passato mascherato + 5 futuri in ordine crescente; pulizia periodica con `bin/rails news:cleanup_old` (distruttiva, su richiesta).
-- Test suite verde: 157 test, 1003 assertion (23/12/2026); verifica UI mobile con Chrome DevTools quando il MCP è disponibile.
+- Notizie pubbliche `/notizie`: solo visibili, ultimo passato mascherato + 5 futuri in ordine crescente; click su una foto apre il lightbox full-screen nativo (solo foto dell’evento, vanilla JS, nessuna dipendenza); pulizia periodica con `bin/rails news:cleanup_old` (distruttiva, su richiesta).
+- Test suite verde: 160 test, 1022 assertion (23/12/2026); verifica UI mobile con Chrome DevTools quando il MCP è disponibile.
 
 ## Decisioni (e perché)
 - Render Starter + DB Basic: evitano stand-by, scadenza DB e blocco SMTP del piano Free.
@@ -28,6 +28,7 @@ Memoria del progetto tra sessioni. Max ~50 righe: sintetizza o elimina ciò che 
 - Form foto esistenti news: X overlay con checkbox `sr-only` + card `has-[:checked]:hidden`, per nascondere subito senza salvare.
 - Upload foto pugile fallito: mostrare preview solo se `blob&.persisted?`, messaggio `photo_not_saved`; campi obbligatori con `required`.
 - `@gym_info` sempre con safe navigation; `profiles.isVisible` è camelCase, non confonderlo con `show_record`.
+- Importmap e moduli locali: un import relativo (`./file`) dentro `application.js` risolve a `/assets/file` e dà 404, bloccando tutto `application.js` (navbar Vue inclusa); aggiungere `pin "file"` in `config/importmap.rb` e importarlo con nome bare.
 
 ## Prossimi step
 - Valutare attivazione Solid Queue (`SOLID_QUEUE_IN_PUMA`) per purge e job.

@@ -1,7 +1,10 @@
 // app/javascript/application.js
 import { createApp } from "vue"
+import { initNewsGallery } from "news_gallery"
 
 document.addEventListener("DOMContentLoaded", () => {
+  initNewsGallery();
+
   const navbarApp = document.getElementById("navbar-app");
   if (navbarApp) {
     createApp({

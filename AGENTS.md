@@ -12,7 +12,7 @@ Web app ufficiale della palestra ASD Boxe Piacenza (dal 1968): vetrina pubblica 
 
 ## Convenzioni
 - Codice, modelli, rotte e test in inglese; UI, flash, mailer, errori di validazione ed etichette enum in italiano (`config/locales/it.yml`) più traduzione inglese (`en.yml`). Ogni testo visibile passa da `t()`/`I18n.t`; i dati DB restano contenuto.
-- Segui `rubocop-rails-omakase`: logica nei modelli, controller snelli, niente gemme o dipendenze non necessarie.
+- Segui `rubocop-rails-omakase`: logica nei modelli, controller snelli, niente gemme o dipendenze non necessarie. Per moduli JS locali con importmap: `pin "nome"` in `config/importmap.rb` e import bare (`"nome"`), mai path relativi `./file`.
 - Footer pubblico: sfondo brand `bg-[#ee1D23]`, testo bianco con opacità, griglia desktop 5/4/3, una colonna su mobile; telefono/email come link `tel:`/`mailto:` con safe navigation.
 
 ## Regole di dominio / trappole conosciute
@@ -21,7 +21,7 @@ Web app ufficiale della palestra ASD Boxe Piacenza (dal 1968): vetrina pubblica 
 - `/admin/impostazioni` è un accordion: Pugili è server-side; Corsi, Dati Palestra e Notizie sono lazy da `/admin/impostazioni/{corsi,dati-palestra,notizie}`; gli hash `#pugili`/`#corsi`/`#dati-palestra`/`#notizie` aprono una sezione e chiudono le altre.
 - `GymInfo.current` è in cache 24h (`gym_info_global`), invalidata dai callback `after_commit`; usare sempre `@gym_info&.campo`. `GymInfo` è record unico (`singleton`), modificabile dalla sezione Dati Palestra; `info_email` alimenta Contatti, footer, Privacy e destinatario di `ContactMailer`.
 - `Course`: `end_time > start_time`, giorni facoltativi; eliminazione bloccata se esistono `Enrollment`. `description` è nel form ma non nella tabella admin.
-- `NewsPost`: titolo/data obbligatori, `is_visible` default `true`, max 8 immagini JPEG/PNG/WebP da 8 MB. `/notizie` mostra solo notizie visibili: ultimo evento passato mascherato (“Evento concluso”) + 5 prossimi eventi in ordine crescente (oggi è prossimo). In update usare `images.attach(images)` dopo `assign_attributes`, mai `images:` dentro `update`; su errore le nuove foto vanno riselezionate.
+- `NewsPost`: titolo/data obbligatori, `is_visible` default `true`, max 8 immagini JPEG/PNG/WebP da 8 MB. `/notizie` mostra solo notizie visibili: ultimo evento passato mascherato (“Evento concluso”) + 5 prossimi eventi in ordine crescente (oggi è prossimo). Click su una foto apre un lightbox full-screen nativo (`<dialog>`, solo foto dell’evento, vanilla JS) con frecce, contatore e chiusura via Escape/sfondo. In update usare `images.attach(images)` dopo `assign_attributes`, mai `images:` dentro `update`; su errore le nuove foto vanno riselezionate.
 - `db/seeds.rb` deve restare idempotente (`find_or_create_by!`/`find_or_initialize_by`, mai `destroy_all` su dati modificabili; `GymInfo` con `singleton: true`, `User` con `password_confirmation`).
 - `config/storage.yml` R2 richiede `request_checksum_calculation` e `response_checksum_validation` = `"when_required"`. Gmail SMTP: `From` coincide con `SMTP_USERNAME`/`SMTP_USER`, `To` = `GymInfo.info_email`, `Reply-To` visitatore.
 - Debito noto: `SOLID_QUEUE_IN_PUMA` non attivo (possibili blob orfani, pulibili con `ActiveStorage::Blob.unattached.find_each(&:purge)`); `default_url_options` usa `RENDER_EXTERNAL_HOSTNAME` finché le email non avranno link.
