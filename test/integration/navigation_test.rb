@@ -52,4 +52,19 @@ class NavigationTest < ActionDispatch::IntegrationTest
 
     assert_select "details#account-menu", count: 0
   end
+
+  test "uses the brand logo for browser and pwa icons" do
+    get root_url
+
+    assert_select "link[rel='icon'][href='/favicon.ico'][sizes='any']"
+    assert_select "link[rel='icon'][href='/favicon-16x16.png'][type='image/png'][sizes='16x16']"
+    assert_select "link[rel='icon'][href='/favicon-32x32.png'][type='image/png'][sizes='32x32']"
+    assert_select "link[rel='apple-touch-icon'][href='/apple-touch-icon.png'][sizes='180x180']"
+    assert_select "link[href='/icon.png']", count: 0
+    assert_select "link[href='/icon.svg']", count: 0
+
+    %w[ favicon.ico favicon-16x16.png favicon-32x32.png apple-touch-icon.png icon-192.png icon-512.png ].each do |filename|
+      assert Rails.public_path.join(filename).file?, "missing #{filename}"
+    end
+  end
 end

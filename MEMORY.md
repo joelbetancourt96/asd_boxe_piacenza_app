@@ -8,7 +8,8 @@ Memoria del progetto tra sessioni. Max ~50 righe: sintetizza o elimina ciò che 
 - Storage immagini su Cloudflare R2 (`asd-boxe-piacenza-prod`, 10 GB free) in produzione; `/contatti` via Gmail SMTP 587 (mittente `r.joelbetancourt96@gmail.com`, destinatario `GymInfo.info_email`).
 - Admin `/admin/impostazioni`: accordion Pugili (tabella server-side 10/pagina, ricerca multi-parola, ordinamento, toggle visibilità/record, elimina in transazione), Corsi (CRUD), Dati Palestra (record unico), Notizie (CRUD + upload/purge foto).
 - Notizie pubbliche `/notizie`: solo visibili, ultimo passato mascherato + 5 futuri in ordine crescente; click su una foto apre il lightbox full-screen nativo (solo foto dell’evento, vanilla JS, nessuna dipendenza); pulizia periodica con `bin/rails news:cleanup_old` (distruttiva, su richiesta).
-- Test suite verde: 160 test, 1022 assertion (23/12/2026); verifica UI mobile con Chrome DevTools quando il MCP è disponibile.
+- Favicon/PWA con logo Boxe Piacenza intero generato da `logo_app.jpg` su tela quadrata `#ee1D23` (`favicon.ico`, PNG 16/32, apple-touch 180, PWA 192/512); rimossi `public/icon.png` e `icon.svg` rossi.
+- Test suite verde: 161 test, 1034 assertion (25/12/2026); verifica UI mobile con Chrome DevTools quando il MCP è disponibile.
 
 ## Decisioni (e perché)
 - Render Starter + DB Basic: evitano stand-by, scadenza DB e blocco SMTP del piano Free.
@@ -20,6 +21,7 @@ Memoria del progetto tra sessioni. Max ~50 righe: sintetizza o elimina ciò che 
 - NewsPost foto: `removed_image_ids` virtuale esclude le foto da rimuovere dal limite di 8; purge solo dopo `save` riuscito, su errore le foto restano.
 - `Admin::BaseController` + `require_admin!`: autorizzazione admin centralizzata; il link “Impostazioni” è solo UI e non sostituisce il controllo server-side.
 - Seed idempotenti: `db:prepare` li esegue al primo avvio e non deve sovrascrivere dati modificati dall’admin.
+- Favicon con nuovi filename e SVG segnaposto rimosso: Chrome cachea a lungo i favicon e la SVG rossa aveva precedenza sul PNG.
 
 ## Apprendimenti ed errori da evitare
 - Blob orfani: `ActiveStorage::PurgeJob` può lasciarli senza queue persistente; pulire con `ActiveStorage::Blob.unattached.find_each(&:purge)`.

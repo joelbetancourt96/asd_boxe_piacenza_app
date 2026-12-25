@@ -14,6 +14,7 @@ Web app ufficiale della palestra ASD Boxe Piacenza (dal 1968): vetrina pubblica 
 - Codice, modelli, rotte e test in inglese; UI, flash, mailer, errori di validazione ed etichette enum in italiano (`config/locales/it.yml`) più traduzione inglese (`en.yml`). Ogni testo visibile passa da `t()`/`I18n.t`; i dati DB restano contenuto.
 - Segui `rubocop-rails-omakase`: logica nei modelli, controller snelli, niente gemme o dipendenze non necessarie. Per moduli JS locali con importmap: `pin "nome"` in `config/importmap.rb` e import bare (`"nome"`), mai path relativi `./file`.
 - Footer pubblico: sfondo brand `bg-[#ee1D23]`, testo bianco con opacità, griglia desktop 5/4/3, una colonna su mobile; telefono/email come link `tel:`/`mailto:` con safe navigation.
+- Favicon/PWA: derivati da `app/assets/images/logo_app.jpg` su tela quadrata brand `#ee1D23`, file in `public/` linkati da layout e manifest; niente SVG segnaposto e usare nuovi filename per evitare la cache Chrome dei favicon.
 
 ## Regole di dominio / trappole conosciute
 - `profiles.isVisible` è camelCase nel DB; `profiles.show_record` (default `false`) controlla solo la griglia V/P/S in `/boxers`: se `false` è nascosta a tutti (admin compreso), mentre `wins/draws/losses` restano in `/boxers.json`.
